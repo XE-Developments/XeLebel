@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1178c8">
+<title>XE Label Studio v3</title>
+<style>
+:root{--blue:#1178c8;--blue2:#eaf5ff;--ink:#172334;--muted:#64748b;--line:#dce5ee;--bg:#f3f6f9;--good:#16834b;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:var(--blue);color:white;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{font-size:18px}header small{display:block;opacity:.88;font-size:11px}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+h2{font-size:15px;margin:0 0 12px}h3{font-size:13px;color:#46566b;margin:18px 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:80px}
+label{font-size:12px;color:var(--muted)}input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
+button{border:0;border-radius:9px;padding:10px 12px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#edf4fa;color:#244d70}button.danger{background:#fff0f0;color:#a52828}button:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.pill{padding:5px 9px;border-radius:20px;background:#edf4fa;color:#244d70;font-size:11px}
+.canvas-wrap{background:#eaf0f5;border-radius:12px;padding:24px;display:flex;justify-content:center;align-items:center;min-height:220px;overflow:auto}
+#label{width:min(100%,650px);aspect-ratio:50/12;background:white;position:relative;box-shadow:0 4px 20px #10243a20;overflow:hidden;touch-action:none}
+.item{position:absolute;white-space:pre-wrap;overflow:hidden;cursor:move;user-select:none;touch-action:none;color:#111}.item.sel{outline:1px dashed var(--blue);outline-offset:2px}
+.item.barcode svg{width:100%;height:100%;display:block}
+.item.qr canvas,.item.qr img{width:100%;height:100%;display:block}
+.status{font-size:12px;color:var(--muted);line-height:1.5}.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.preview{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:7px;font:12px ui-monospace,monospace}.preview div{padding:5px;border-bottom:1px solid #edf1f5}
+#log{max-height:120px;overflow:auto;font:11px ui-monospace,monospace;background:#f7f9fb;border-radius:8px;padding:8px;color:#46566b}
+.align button{padding:8px 9px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:9px}.canvas-wrap{padding:15px;min-height:150px}header{padding:12px}}
+</style>
+</head>
+<body>
+<header><div><b>XE Label Studio</b><small>WP9529 · HE24 Mini · Direct BLE printing</small></div><span class="pill" style="background:#ffffff25;color:white">v3 · Web Bluetooth</span></header>
+<main>
+<section class="panel">
+ <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Label editor</h2><span class="pill" id="labelBadge">50 × 12 mm</span></div>
+ <div class="toolbar">
+  <button id="addText">＋ Text</button><button class="secondary" id="addBarcode">＋ Code 128</button><button class="secondary" id="addQr">＋ QR</button><button class="secondary" id="addLine">＋ Line</button><button class="danger" id="delete">Delete</button>
+ </div>
+ <div class="canvas-wrap"><div id="label"></div></div>
+ <p class="status">Landscape editor: 50 mm along the label, 12 mm across the print head. Drag items to position them. The print image is rotated into the printer's 96-dot raster orientation automatically.</p>
+ <h3>Alignment</h3>
+ <div class="toolbar align">
+  <button class="secondary" data-align="left">Left</button><button class="secondary" data-align="cx">Centre X</button><button class="secondary" data-align="right">Right</button>
+  <button class="secondary" data-align="top">Top</button><button class="secondary" data-align="cy">Centre Y</button><button class="secondary" data-align="bottom">Bottom</button>
+  <button class="secondary" id="autoFit">Auto fit barcode</button>
+ </div>
+ <h3>Selected item</h3><div id="editor" class="row"><span class="status">Select an item.</span></div>
+</section>
+<aside class="panel">
+ <h2>Printer connection</h2>
+ <div class="row"><button id="connect">Connect WP9529</button><button class="secondary" id="disconnect" disabled>Disconnect</button></div>
+ <p class="status" id="connection">Not connected. Use Android Chrome over HTTPS (or localhost). Close iLabel before connecting.</p>
+ <div class="row"><span class="pill" id="deviceName">No printer</span><span class="pill" id="printerStatus">Status unknown</span></div>
+ <h3>Label / media settings</h3>
+ <div class="row">
+  <div class="field"><label>Label length (mm)</label><input id="length" type="number" min="10" max="100" value="50"></div>
+  <div class="field"><label>Print width (mm)</label><input value="12 mm (fixed / 96 dots)" disabled></div>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <div class="field"><label>Gap (mm)</label><input id="gap" type="number" min="0.1" max="20" step=".1" placeholder="Measure gap"></div>
+  <div class="field"><label>Media</label><select id="media"><option value="gap">Die-cut / Gap</option><option value="continuous">Continuous</option></select></div>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <div class="field"><label>Density</label><select id="density"><option value="24">Light</option><option value="32" selected>Normal</option><option value="39">Dark</option></select></div>
+  <div class="field"><label>Copies per serial</label><input id="copies" type="number" min="1" max="20" value="1"></div>
+ </div>
+ <h3>Sequential barcode printing</h3>
+ <div class="field"><label>Prefix</label><input id="prefix" value="HT2P249268"></div>
+ <div class="row" style="margin-top:8px">
+  <div class="field"><label>Start number</label><input id="start" inputmode="numeric" value="450"></div>
+  <div class="field"><label>Digits</label><select id="digits"><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+ </div>
+ <div class="field" style="margin-top:8px"><label>Number of serial labels</label><input id="count" type="number" min="1" max="500" value="5"></div>
+ <div class="row" style="margin-top:9px"><button class="secondary" id="previewBatch">Preview batch</button><button id="printBatch" disabled>Print batch</button></div>
+ <div class="preview" id="batchPreview" style="margin-top:8px"></div>
+ <h3>Printer tools</h3>
+ <div class="row"><button class="secondary" id="refreshStatus" disabled>Read status</button><button class="secondary" id="feed" disabled>Feed / re-align</button></div>
+ <p class="status">The feed button is a normal print/feed operation, not a hidden sensor-calibration command. Use the printer's physical feed button if label registration is lost.</p>
+ <h3>Activity</h3><div id="log">Ready. Connect the printer to begin.</div>
+</aside>
+</main>
+<footer>Prints directly over BLE from a supported browser. Keep this tab open and the phone screen awake during a batch.</footer>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const $=id=>document.getElementById(id);
+const SERVICE='0000fff0-0000-1000-8000-00805f9b34fb';
+const WRITE='0000fff1-0000-1000-8000-00805f9b34fb';
+const NOTIFY='0000fff4-0000-1000-8000-00805f9b34fb';
+const MM=8; // WP9529 print head is 8 dots/mm, 96 dots across.
+let device=null,server=null,service=null,writer=null,notifier=null,selected=null,objects=[],idCounter=1;
+let notificationQueue=[],notificationWaiters=[],paused=false,printing=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function log(msg){let el=$('log');let line=document.createElement('div');line.textContent=new Date().toLocaleTimeString()+'  '+msg;el.prepend(line);while(el.children.length>25)el.lastChild.remove()}
+function setConnection(state,msg){$('connection').textContent=msg;$('deviceName').textContent=device?(device.name||'WP9529'):'No printer';$('printerStatus').textContent=state;$('disconnect').disabled=!server;$('printBatch').disabled=!writer||printing;$('refreshStatus').disabled=!writer;$('feed').disabled=!writer}
+function dims(){return {length:Math.max(10,Math.min(100,Number($('length').value)||50)),gap:Math.max(0,Math.min(20,Number($('gap').value)||0))}}
+function serialValues(){let prefix=$('prefix').value,start=Number($('start').value),digits=Number($('digits').value),count=Math.max(1,Math.min(500,Number($('count').value)||1));if(!Number.isSafeInteger(start)||start<0)throw Error('Starting serial must be a non-negative integer');return Array.from({length:count},(_,i)=>prefix+String(start+i).padStart(digits,'0'))}
+function batchPreview(){try{$('batchPreview').innerHTML=serialValues().map((v,i)=>`<div>${i+1}. ${escapeHtml(v)}</div>`).join('');}catch(e){alert(e.message)}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function add(type){let o={id:idCounter++,type,x:2,y:1,w:type==='barcode'?42:type==='qr'?9:20,h:type==='barcode'?9:type==='qr'?9:4,text:type==='text'?'Sample text':'HT2P249268450',font:2.2,bold:false,align:'left',rotation:0};if(type==='line'){o.w=46;o.h=.25}objects.push(o);select(o.id);render()}
+function select(id){selected=id;render();renderEditor()}
+function render(){let root=$('label');root.innerHTML='';let d=dims();root.style.aspectRatio=d.length+'/12';$('labelBadge').textContent=d.length+' × 12 mm';
+ for(let o of objects){let el=document.createElement('div');el.className='item '+o.type+(o.id===selected?' sel':'');el.style.left=(o.x/d.length*100)+'%';el.style.top=(o.y/12*100)+'%';el.style.width=(o.w/d.length*100)+'%';el.style.height=(o.h/12*100)+'%';el.style.transform=`rotate(${o.rotation||0}deg)`;el.style.transformOrigin='center';
+ if(o.type==='text'){el.textContent=o.text;el.style.fontSize=`${Math.max(7,o.font*MM*96/96)}px`;el.style.fontWeight=o.bold?'bold':'normal';el.style.textAlign=o.align}
+ if(o.type==='line'){el.style.background='#111'}
+ if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.append(svg);try{JsBarcode(svg,o.text,{format:'CODE128',displayValue:true,fontSize:Math.max(8,o.font*4),margin:0,height:Math.max(10,o.h*MM*.65),textMargin:1,width:1})}catch(e){el.textContent='Invalid Code 128'}}
+ if(o.type==='qr'&&window.QRCode)new QRCode(el,{text:o.text,width:100,height:100,correctLevel:QRCode.CorrectLevel.M});
+ el.addEventListener('pointerdown',e=>{e.preventDefault();select(o.id);let sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,rect=root.getBoundingClientRect();el.setPointerCapture(e.pointerId);function move(ev){let nx=ox+(ev.clientX-sx)/rect.width*d.length,ny=oy+(ev.clientY-sy)/rect.height*12;o.x=Math.max(0,Math.min(d.length-o.w,nx));o.y=Math.max(0,Math.min(12-o.h,ny));render();}function up(){el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up)}el.addEventListener('pointermove',move);el.addEventListener('pointerup',up)});
+ el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});root.append(el)}
+}
+function renderEditor(){let host=$('editor'),o=objects.find(x=>x.id===selected);host.innerHTML='';if(!o){host.innerHTML='<span class="status">Select an item.</span>';return}
+ for(let [label,key,type] of [['Content','text','text'],['X mm','x','number'],['Y mm','y','number'],['Width mm','w','number'],['Height mm','h','number']]){let box=document.createElement('div');box.className='field';box.style.minWidth='95px';let l=document.createElement('label');l.textContent=label;let inp=document.createElement('input');inp.type=type;inp.value=o[key];inp.step=type==='number'?'.1':'1';inp.addEventListener('input',()=>{o[key]=type==='number'?Number(inp.value):inp.value;render()});box.append(l,inp);host.append(box)}
+ let rot=document.createElement('button');rot.className='secondary';rot.textContent='Rotate 90°';rot.onclick=()=>{o.rotation=(o.rotation+90)%360;render()};host.append(rot);
+}
+$('label').addEventListener('click',()=>select(null));
+$('addText').onclick=()=>add('text');$('addBarcode').onclick=()=>add('barcode');$('addQr').onclick=()=>add('qr');$('addLine').onclick=()=>add('line');
+$('delete').onclick=()=>{objects=objects.filter(o=>o.id!==selected);selected=null;render();renderEditor()};
+document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o)return alert('Select an item first');let d=dims(),a=b.dataset.align;if(a==='left')o.x=0;if(a==='cx')o.x=(d.length-o.w)/2;if(a==='right')o.x=d.length-o.w;if(a==='top')o.y=0;if(a==='cy')o.y=(12-o.h)/2;if(a==='bottom')o.y=12-o.h;render()});
+$('autoFit').onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o||o.type!=='barcode')return alert('Select a Code 128 object first');o.x=.5;o.y=1;o.w=dims().length-1;o.h=10;render()};
+$('previewBatch').onclick=batchPreview;
+$('length').onchange=render;
+function waitReply(ops,timeout=5000){return new Promise((resolve,reject)=>{let timer=setTimeout(()=>{notificationWaiters=notificationWaiters.filter(w=>w!==waiter);reject(Error('Timed out waiting for printer reply '+[...ops].map(x=>x.toString(16)).join('/')))},timeout);let waiter={ops,resolve:v=>{clearTimeout(timer);resolve(v)}};notificationWaiters.push(waiter);let idx=notificationQueue.findIndex(b=>b.length&&ops.has(b[0]));if(idx>=0){let b=notificationQueue.splice(idx,1)[0];notificationWaiters=notificationWaiters.filter(w=>w!==waiter);clearTimeout(timer);resolve(b)}})}
+function onNotify(ev){let b=new Uint8Array(ev.target.value.buffer,ev.target.value.byteOffset,ev.target.value.byteLength);let copy=Uint8Array.from(b);if(copy[0]===0xA7)paused=true;if(copy[0]===0xA8)paused=false;let idx=notificationWaiters.findIndex(w=>w.ops.has(copy[0]));if(idx>=0){let w=notificationWaiters.splice(idx,1)[0];w.resolve(copy)}else{notificationQueue.push(copy);if(notificationQueue.length>30)notificationQueue.shift()}}
+async function write(bytes){if(!writer)throw Error('Printer is not connected');let b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);if(writer.properties.writeWithoutResponse&&writer.writeValueWithoutResponse)await writer.writeValueWithoutResponse(b);else if(writer.properties.write)await writer.writeValue(b);else throw Error('FFF1 does not expose a supported write mode')}
+async function command(bytes,reply,timeout=5000){let p=waitReply(new Set(reply),timeout);await write(bytes);return await p}
+async function readStatus(){let r=await command([0x01],[0x01]);if(r.length<10)throw Error('Short status reply: '+hex(r));let v=new DataView(r.buffer,r.byteOffset,r.byteLength),width=v.getUint16(1,true),dots=v.getUint16(3,true),state=r[5],errors=[r[6],r[7],r[8],r[9]];if(errors.some(x=>x!==0))throw Error('Printer error flags: '+errors.join(','));return {width,dots,state,errors}}
+function hex(a){return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join(' ')}
+async function connect(){if(!window.isSecureContext){alert('Bluetooth needs HTTPS or localhost. Upload this website to an HTTPS host first.');return}if(!navigator.bluetooth){alert('Web Bluetooth is not available. Use Chrome on Android or a supported desktop browser.');return}
+ try{setConnection('Scanning','Choose your 9529# printer in the Bluetooth picker.');device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'9529'}],optionalServices:[SERVICE]});device.addEventListener('gattserverdisconnected',()=>{server=null;writer=null;notifier=null;setConnection('Disconnected','Printer disconnected.');log('BLE disconnected')});server=await device.gatt.connect();service=await server.getPrimaryService(SERVICE);writer=await service.getCharacteristic(WRITE);notifier=await service.getCharacteristic(NOTIFY);await notifier.startNotifications();notifier.addEventListener('characteristicvaluechanged',onNotify);await sleep(150);let info=await readStatus();if(info.width!==12||info.dots!==96)log(`Unexpected head: ${info.width}mm / ${info.dots} dots`);setConnection('Connected',`Connected to ${device.name}. ${info.width} mm print head / ${info.dots} dots. ${info.state?'Printer busy':'Printer idle'}.`);$('printBatch').disabled=false;log('Connected; FFF4 notifications active; FFF1 write ready');}
+ catch(e){server=null;writer=null;setConnection('Connection failed',e.message||String(e));log('Connection error: '+e.message);}}
+async function disconnect(){try{if(device?.gatt?.connected)device.gatt.disconnect()}catch(e){}server=null;writer=null;notifier=null;device=null;setConnection('Disconnected','Printer disconnected.');}
+$('connect').onclick=connect;$('disconnect').onclick=disconnect;
+$('refreshStatus').onclick=async()=>{try{let s=await readStatus();$('printerStatus').textContent=s.state?'Printing':'Idle';log(`Status ${s.width}mm/${s.dots} dots; state ${s.state}`)}catch(e){log('Status error: '+e.message);alert(e.message)}};
+$('feed').onclick=async()=>{if(!confirm('Send the WP9529 reset/feed preparation command? This may move the label roll.'))return;try{await command([0x04],[0x04],4000);log('Printer job reset command acknowledged. Use physical feed/re-align if registration is off.')}catch(e){alert(e.message);log(e.message)}};
+function renderRaster(serial){return new Promise(async(resolve,reject)=>{try{
+ const d=dims(),W=Math.round(d.length*MM),H=96,land=document.createElement('canvas');land.width=W;land.height=H;let c=land.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ for(let o of objects){let x=o.x*MM,y=o.y*MM,w=o.w*MM,h=o.h*MM;c.save();c.translate(x+w/2,y+h/2);c.rotate((o.rotation||0)*Math.PI/180);c.translate(-w/2,-h/2);c.fillStyle='#000';
+ if(o.type==='text'){c.font=`${o.bold?'bold ':''}${Math.max(7,o.font*MM)}px Arial`;c.textBaseline='middle';c.textAlign=o.align||'left';c.fillText(o.text,o.align==='center'?w/2:o.align==='right'?w:0,h/2,w)}
+ else if(o.type==='line')c.fillRect(0,0,w,Math.max(1,h));
+ else if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,serial,{format:'CODE128',displayValue:true,fontSize:Math.max(7,o.font*MM),margin:0,height:Math.max(10,h-4),textMargin:1,width:1});let xml=new XMLSerializer().serializeToString(svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await new Promise((r,j)=>{img.onload=r;img.onerror=j});c.drawImage(img,0,0,w,h)}
+ else if(o.type==='qr'){let holder=document.createElement('div');new QRCode(holder,{text:o.text,width:Math.max(24,Math.round(w)),height:Math.max(24,Math.round(h)),correctLevel:QRCode.CorrectLevel.M});let q=holder.querySelector('canvas');if(q)c.drawImage(q,0,0,w,h)}
+ c.restore()}
+ // Rotate landscape composition into printer raster: 96 dots across x label length dots.
+ let out=document.createElement('canvas');out.width=96;out.height=W;let oc=out.getContext('2d');oc.translate(0,W);oc.rotate(-Math.PI/2);oc.drawImage(land,0,0); // CCW transform yields 96xW
+ let image=oc.getImageData(0,0,96,W),rows=new Uint8Array(W*12);
+ for(let y=0;y<W;y++)for(let x=0;x<96;x++){let i=(y*96+x)*4,lum=(image.data[i]*299+image.data[i+1]*587+image.data[i+2]*114)/1000;if(lum<160)rows[y*12+(x>>3)]|=1<<(7-(x&7))}
+ resolve({rows,height:W});
+ }catch(e){reject(e)}})}
+async function printOne(serial){let {rows,height}=await renderRaster(serial),d=dims(),density=Number($('density').value),copies=Math.max(1,Math.min(20,Number($('copies').value)||1));
+ for(let cp=0;cp<copies;cp++){
+  notificationQueue=[];await command([0x04],[0x04],5000);
+  let st=await readStatus();if(st.state)throw Error('Printer is busy; wait for the previous job');if(st.errors.some(x=>x))throw Error('Printer reports an error');
+  let header;if($('media').value==='gap'){header=[0x02,height&255,(height>>8)&255,0,0,0,0x02,density,Math.round(d.length),Math.round(d.gap*10),1]}else{header=[0x02,height&255,(height>>8)&255,0,0,0,0x01,density]}
+  let ack=await command(header,[0xA4,0xA5],8000);log('Job accepted: '+hex(ack));
+  await sleep(2000);
+  // Use 4 raster lines per packet when BLE supports 52-byte writes; otherwise 1 line (16 bytes).
+  let max=writer.getMaxWriteValueLength?writer.getMaxWriteValueLength('withoutResponse'):20;
+  let linesPer=max>=52?4:1;
+  for(let line=0;line<height;line+=linesPer){
+   while(paused)await sleep(100);
+   let n=Math.min(linesPer,height-line),packet=new Uint8Array(4+n*12);packet[0]=0x03;packet[1]=line&255;packet[2]=(line>>8)&255;packet[3]=n;packet.set(rows.subarray(line*12,(line+n)*12),4);await write(packet);
+   if(line>0&&line%500===0)await sleep(2000);
+  }
+  await sleep(2000);
+  let done=false;for(let tries=0;tries<60;tries++){let s=await readStatus();if(s.errors.some(x=>x))throw Error('Printer error while printing');if(s.state===0){done=true;break}await sleep(1000)}
+  if(!done)throw Error('Timed out waiting for printer to finish');
+ }
+}
+$('printBatch').onclick=async()=>{if(!writer||printing)return;let vals;try{vals=serialValues()}catch(e){alert(e.message);return}if(!objects.some(o=>o.type==='barcode')){alert('Add a Code 128 object first.');return}if($('media').value==='gap'&&(!(Number($('gap').value)>0)||!Number.isFinite(Number($('gap').value)))){alert('Enter the measured gap between labels in millimetres before printing. Do not guess this value.');return}if(!confirm(`Print ${vals.length} serial labels? First: ${vals[0]} Last: ${vals[vals.length-1]}.`))return;
+ printing=true;$('printBatch').disabled=true;try{for(let i=0;i<vals.length;i++){setConnection('Printing',`Printing ${i+1}/${vals.length}: ${vals[i]}`);log(`Printing ${i+1}/${vals.length} ${vals[i]}`);await printOne(vals[i]);$('start').value=String(Number($('start').value)+1);localStorage.setItem('xe_wp9529_next_serial',$('start').value)}setConnection('Connected',`Completed ${vals.length} serial labels. Verify the physical output.`);log('Batch complete')}catch(e){setConnection('Print error',e.message);log('PRINT ERROR: '+e.message);alert('Printing stopped: '+e.message+'\nCheck printer, labels and BLE connection before resuming.')}finally{printing=false;$('printBatch').disabled=!writer}};
+$('start').value=localStorage.getItem('xe_wp9529_next_serial')||'450';
+add('barcode');objects[0].x=2;objects[0].y=1;objects[0].w=46;objects[0].h=10;objects[0].text='HT2P249268450';render();renderEditor();batchPreview();
+})();
+</script>
+</body></html>

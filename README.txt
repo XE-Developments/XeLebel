@@ -1,16 +1,11 @@
-XE Label Studio v3 — WP9529 Web Bluetooth
+XE Label Studio v4 — full editor + WP9529 web printing
 
-DEPLOYMENT
-1. Upload index.html to a static HTTPS host such as GitHub Pages or Netlify.
-2. Open the HTTPS website in Chrome on Android.
-3. Turn on the WP9529 printer and close iLabel and nRF Connect.
-4. Tap Connect WP9529 and select the 9529#... device.
-5. Enter the measured gap between your 50 mm labels. Do not guess this.
-6. Print one label first. Check orientation, barcode readability, darkness and gap registration before a batch.
+Added editor tools:
+Text, Icon, Barcode (Code 128/EAN-13/Code 39/ITF), QR, Picture upload, Scan from camera/photo where BarcodeDetector is supported, Date, Line, Shape, Serial Number, Excel/CSV import.
+Alignment, center, lock/unlock, copy, rotate 90, undo, redo, revert, delete.
+Align / Content-Coding / Style tabs and per-object properties.
+Printer settings include model 9529, HT20pro label name, square/circle preview, fixed ruler, custom label length and 12mm head width, gap/continuous media, density and copies.
+Original screenshot-derived HT20pro label artwork and default barcode are retained.
 
-NOTES
-- Web Bluetooth requires a secure context (HTTPS or localhost) and a compatible browser.
-- The website loads JsBarcode and QRCode from public CDNs, so internet access is needed for those libraries.
-- The printer protocol is based on the published WP9529 reverse-engineered documentation.
-- This build has passed JavaScript syntax validation but has not been tested on the user's physical printer.
-- The website cannot issue a separate automatic sensor calibration command; use the printer's feed/re-align button if label registration is lost.
+Deployment: host index.html on HTTPS and open in compatible Chrome. Web Bluetooth is not available from file:// URLs.
+Important: BLE hardware print is not physically verified on the user's exact printer. Test a single label first. Excel import supports CSV and XLSX; the spreadsheet parser loads from a CDN.

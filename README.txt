@@ -1,11 +1,12 @@
-XE Label Studio v4 — full editor + WP9529 web printing
+XE Label Studio — Web Edition
 
-Added editor tools:
-Text, Icon, Barcode (Code 128/EAN-13/Code 39/ITF), QR, Picture upload, Scan from camera/photo where BarcodeDetector is supported, Date, Line, Shape, Serial Number, Excel/CSV import.
-Alignment, center, lock/unlock, copy, rotate 90, undo, redo, revert, delete.
-Align / Content-Coding / Style tabs and per-object properties.
-Printer settings include model 9529, HT20pro label name, square/circle preview, fixed ruler, custom label length and 12mm head width, gap/continuous media, density and copies.
-Original screenshot-derived HT20pro label artwork and default barcode are retained.
+Black-and-white liquid-glass interface with a full start screen:
+- New label creation (blank 12 × 50 mm)
+- HT20pro template shortcut
+- Saved designs list and reopen workflow
+- Mobile-first label editor with module drawer, editing dock, Save and Print
+- Text, icon, barcode, QR, picture, scan, date, line, shape, serial and spreadsheet modules
+- Object movement/resizing, alignment, lock, copy, rotate, undo/redo/revert/delete
+- Low / Medium / High density, serial batches, design export and BLE/system print controls
 
-Deployment: host index.html on HTTPS and open in compatible Chrome. Web Bluetooth is not available from file:// URLs.
-Important: BLE hardware print is not physically verified on the user's exact printer. Test a single label first. Excel import supports CSV and XLSX; the spreadsheet parser loads from a CDN.
+Host index.html on HTTPS. Bluetooth Web BLE requires a compatible browser and supported WP9529 device/protocol. Physical print alignment and barcode scan quality must be tested on the actual printer.

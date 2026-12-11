@@ -3,47 +3,178 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1178c8">
-<title>XE Label Studio v4</title>
+<meta name="theme-color" content="#111111">
+<title>XE Label Studio</title>
 <style>
-:root{--blue:#1178c8;--blue2:#eaf5ff;--ink:#172334;--muted:#64748b;--line:#dce5ee;--bg:#f3f6f9;--good:#16834b;--bad:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
-header{background:var(--blue);color:white;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
-header b{font-size:18px}header small{display:block;opacity:.88;font-size:11px}
-main{max-width:1100px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:14px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
-h2{font-size:15px;margin:0 0 12px}h3{font-size:13px;color:#46566b;margin:18px 0 8px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:80px}
-label{font-size:12px;color:var(--muted)}input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
-button{border:0;border-radius:9px;padding:10px 12px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#edf4fa;color:#244d70}button.danger{background:#fff0f0;color:#a52828}button:disabled{opacity:.45;cursor:not-allowed}
-.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.pill{padding:5px 9px;border-radius:20px;background:#edf4fa;color:#244d70;font-size:11px}
-.canvas-wrap{background:#eaf0f5;border-radius:12px;padding:24px;display:flex;justify-content:center;align-items:center;min-height:220px;overflow:auto}
-#label{width:min(100%,650px);aspect-ratio:50/12;background:white;position:relative;box-shadow:0 4px 20px #10243a20;overflow:hidden;touch-action:none}
-.template-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.item{position:absolute;white-space:pre-wrap;overflow:hidden;cursor:move;user-select:none;touch-action:none;color:#111}.item.sel{outline:1px dashed var(--blue);outline-offset:2px}
-.item.barcode svg{width:100%;height:100%;display:block}
-.item.qr canvas,.item.qr img{width:100%;height:100%;display:block}
-.status{font-size:12px;color:var(--muted);line-height:1.5}.status.good{color:var(--good)}.status.bad{color:var(--bad)}
-.preview{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:7px;font:12px ui-monospace,monospace}.preview div{padding:5px;border-bottom:1px solid #edf1f5}
-#log{max-height:120px;overflow:auto;font:11px ui-monospace,monospace;background:#f7f9fb;border-radius:8px;padding:8px;color:#46566b}
-.align button{padding:8px 9px;font-size:12px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22px}
-@media(max-width:760px){main{grid-template-columns:1fr;padding:9px}.canvas-wrap{padding:15px;min-height:150px}header{padding:12px}}
-
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:14px 0 10px;flex-wrap:wrap}
-.tabs button{background:transparent;color:#52657a;border-radius:8px 8px 0 0;padding:9px 12px}
-.tabs button.active{background:var(--blue2);color:var(--blue);border-bottom:2px solid var(--blue)}
-.toolgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.toolgrid button{background:#f1f6fb;color:#274b6a;border:1px solid #dce8f2;padding:12px 5px;font-size:12px}
-.toolgrid button span{display:block;font-size:21px;margin-bottom:4px}
-.toolrow{display:flex;gap:6px;flex-wrap:wrap}
-.toolrow button{padding:8px 10px;font-size:12px}
-.locked{opacity:.8;cursor:not-allowed}
-.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:420px){.toolgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{
+ --ink:#101010;--muted:#707070;--line:rgba(20,20,20,.12);
+ --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.82);
+ --shadow:0 18px 55px rgba(0,0,0,.09);--radius:22px;
+}
+body{background:#f5f5f5;color:var(--ink)}
+button,.panel,.toolgrid button,#bottomDock button,#actionBar button{
+ transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+button:active{transform:scale(.97)}
+header{
+ background:rgba(15,15,15,.84)!important;color:#fff;
+ backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
+ border-bottom:1px solid rgba(255,255,255,.16);
+ box-shadow:0 8px 28px rgba(0,0,0,.10)
+}
+.canvas-wrap{
+ background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f1f1f1 65%,#e9e9e9 100%);
+}
+#label{
+ border-radius:8px!important;
+ box-shadow:0 16px 42px rgba(0,0,0,.12)!important;
+}
+#bottomDock,#actionBar,#moduleDrawer,#objectDrawer,#settingsDrawer{
+ background:rgba(255,255,255,.76)!important;
+ backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+ border-color:rgba(0,0,0,.10)!important;
+ box-shadow:0 -10px 35px rgba(0,0,0,.045);
+}
+#actionBar{background:rgba(12,12,12,.90)!important;border-top:1px solid rgba(255,255,255,.18)!important}
+#actionBar button{
+ background:rgba(255,255,255,.08)!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.28)!important;border-radius:15px!important;
+ backdrop-filter:blur(16px);font-weight:600;letter-spacing:.2px
+}
+#bottomDock button{border-radius:12px;margin:0 1px}
+#bottomDock button:active{background:#e7e7e7}
+.toolgrid button{
+ background:rgba(255,255,255,.72)!important;border:1px solid rgba(0,0,0,.11)!important;
+ border-radius:16px!important;box-shadow:0 7px 20px rgba(0,0,0,.035)
+}
+#moduleDrawer,#objectDrawer,#settingsDrawer{border-radius:22px 22px 0 0}
+input,select,textarea{
+ background:rgba(255,255,255,.82)!important;border:1px solid rgba(0,0,0,.14)!important;
+ border-radius:12px!important;outline:none
+}
+.panel{background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.08);border-radius:20px;box-shadow:var(--shadow)}
+#settingsDrawer{background:rgba(247,247,247,.90)!important}
+#closeSettings{border-radius:12px;background:#111;color:#fff}
+#homeScreen{
+ position:fixed;inset:0;z-index:1000;overflow:auto;
+ display:flex;align-items:center;justify-content:center;padding:24px;
+ background:
+ radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.98) 0%,rgba(255,255,255,0) 34%),
+ radial-gradient(ellipse at 90% 85%,rgba(0,0,0,.08) 0%,rgba(0,0,0,0) 34%),
+ linear-gradient(145deg,#f8f8f8 0%,#e9e9e9 48%,#f7f7f7 100%);
+}
+.home-shell{width:min(980px,100%);margin:auto}
+.home-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px}
+.brand-mark{display:flex;align-items:center;gap:12px}
+.brand-icon{
+ width:46px;height:46px;border-radius:15px;background:#111;color:#fff;
+ display:grid;place-items:center;font-size:23px;box-shadow:0 10px 24px #0002
+}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:1.8px}
+.brand-sub{font-size:10px;color:#777;letter-spacing:2.3px;margin-top:4px}
+.home-version{font-size:11px;color:#555;border:1px solid #ccc;border-radius:30px;padding:8px 12px}
+.hero-copy{max-width:650px;margin:0 0 28px}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;color:#666;text-transform:uppercase;margin-bottom:14px}
+.hero-title{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-3px;font-weight:750;margin:0 0 18px}
+.hero-title span{color:#777}
+.hero-desc{font-size:15px;line-height:1.7;color:#666;max-width:510px}
+.home-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
+.glass-card{
+ background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.9);
+ border-radius:26px;padding:24px;box-shadow:0 18px 55px rgba(0,0,0,.07);
+ backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)
+}
+.create-card{background:rgba(255,255,255,.78)}
+.card-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#777;font-weight:700}
+.card-title{font-size:22px;font-weight:700;margin:10px 0 8px}
+.card-desc{font-size:13px;line-height:1.6;color:#666}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.home-btn{
+ border:1px solid #111;background:#111;color:#fff;border-radius:14px;padding:14px 18px;
+ font-size:13px;font-weight:700;cursor:pointer;min-height:48px
+}
+.home-btn.secondary{background:rgba(255,255,255,.72);color:#111;border-color:rgba(0,0,0,.16)}
+.size-chip{display:inline-flex;align-items:center;gap:8px;background:#eee;border-radius:10px;padding:9px 12px;font-size:12px;margin-top:15px}
+.recent-list{display:grid;gap:9px;margin-top:17px}
+.recent-empty{border:1px dashed #c9c9c9;border-radius:14px;padding:18px;color:#777;font-size:12px;line-height:1.6}
+.home-footer{font-size:10px;letter-spacing:1px;color:#888;margin-top:25px;text-align:center}
+.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.feature-mini{background:rgba(245,245,245,.75);border:1px solid #e7e7e7;border-radius:14px;padding:13px}
+.feature-mini strong{display:block;font-size:12px;margin-bottom:5px}
+.feature-mini span{font-size:10px;color:#777}
+body.workspace-active #homeScreen{display:none}
+body:not(.workspace-active) header,
+body:not(.workspace-active) main,
+body:not(.workspace-active) #bottomDock,
+body:not(.workspace-active) #moduleDrawer,
+body:not(.workspace-active) #objectDrawer,
+body:not(.workspace-active) #settingsDrawer,
+body:not(.workspace-active) #actionBar{display:none!important}
+@media(max-width:680px){
+ #homeScreen{padding:20px 16px;align-items:flex-start}
+ .home-top{margin-bottom:40px}
+ .home-grid{grid-template-columns:1fr}
+ .hero-title{letter-spacing:-2px}
+ .glass-card{padding:20px;border-radius:22px}
+ .feature-row{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
-<header><div><b>XE Label Studio</b><small>WP9529 · HE24 Mini · Direct BLE printing</small></div><span class="pill" style="background:#ffffff25;color:white">v4 · Full editor</span></header>
+
+<div id="homeScreen">
+ <div class="home-shell">
+  <div class="home-top">
+   <div class="brand-mark">
+    <div class="brand-icon">⌗</div>
+    <div><div class="brand-name">XE LABEL STUDIO</div><div class="brand-sub">PRECISION LABEL DESIGN</div></div>
+   </div>
+   <div class="home-version">WEB EDITION · 01</div>
+  </div>
+  <div class="hero-copy">
+   <div class="hero-eyebrow">Design · Customize · Print</div>
+   <h1 class="hero-title">Labels made<br><span>precise.</span></h1>
+   <div class="hero-desc">A clean workspace for creating, customizing and printing professional thermal labels. Built around your 12 × 50 mm WP9529 label workflow.</div>
+  </div>
+  <div class="home-grid">
+   <section class="glass-card create-card">
+    <div class="card-label">Start designing</div>
+    <div class="card-title">Create a new label</div>
+    <div class="card-desc">Start with a blank 12 × 50 mm label, then add text, barcodes, QR codes, images, serial numbers and more.</div>
+    <div class="size-chip">▭ &nbsp; Fixed label size <strong>12 × 50 mm</strong></div>
+    <div class="home-actions">
+     <button class="home-btn" id="createNewLabel">＋ &nbsp; New label</button>
+     <button class="home-btn secondary" id="createHt20">Open HT20pro template</button>
+    </div>
+    <div class="feature-row">
+     <div class="feature-mini"><strong>Barcode</strong><span>Code 128 & more</span></div>
+     <div class="feature-mini"><strong>Serials</strong><span>Sequential batches</span></div>
+     <div class="feature-mini"><strong>Print</strong><span>Bluetooth / system</span></div>
+    </div>
+   </section>
+   <section class="glass-card">
+    <div class="card-label">Your workspace</div>
+    <div class="card-title">Saved designs</div>
+    <div class="card-desc">Continue editing a design saved in this browser.</div>
+    <div class="recent-list" id="homeSavedList">
+     <div class="recent-empty">No saved designs yet. Create your first label and use Save to keep it here.</div>
+    </div>
+    <div class="home-actions">
+     <button class="home-btn secondary" id="openSavedHome">Open saved design</button>
+    </div>
+   </section>
+  </div>
+  <div class="home-footer">XE LABEL STUDIO &nbsp;·&nbsp; BLACK / WHITE LIQUID GLASS INTERFACE</div>
+ </div>
+</div>
+
+<header>
+ <button id="backButton" aria-label="Back">‹</button>
+ <div class="head-title"><span id="topLabelName">New label</span><small>12×50mm</small></div>
+ <button class="zoom" id="zoomButton" title="Zoom">1.0×</button>
+ <button id="rotateView" aria-label="Rotate view">↻</button>
+ <button id="settingsButton" aria-label="Settings">⚙</button>
+</header>
 <main>
 <section class="panel">
  <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Label editor</h2><span class="pill" id="labelBadge">50 × 12 mm</span></div>
@@ -66,13 +197,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22p
 </section>
 <aside class="panel">
  <h2>Printer connection</h2>
- <div class="row"><button id="connect">Connect WP9529</button><button class="secondary" id="disconnect" disabled>Disconnect</button></div>
+ <div class="row"><button id="connect">Connect WP9529</button><button class="secondary" id="disconnect" disabled>Disconnect</button><button class="secondary" id="browserPrint">System / Cloud Print</button></div>
  <p class="status" id="connection">Not connected. Use Android Chrome over HTTPS (or localhost). Close iLabel before connecting.</p>
  <div class="row"><span class="pill" id="deviceName">No printer</span><span class="pill" id="printerStatus">Status unknown</span></div>
  <h3>Label settings</h3>
  <div class="settings-grid">
   <div class="field"><label>Device model</label><select id="deviceModel"><option value="9529" selected>9529 · WP9529</option></select></div>
-  <div class="field"><label>Label name</label><input id="labelName" value="HT20pro"></div>
+  <div class="field"><label>Label name</label><input id="labelName" value="New label"></div>
   <div class="field"><label>Material shape</label><select id="materialShape"><option value="square" selected>Square / Rectangle</option><option value="circle">Circle</option></select></div>
   <div class="field"><label>Fixed display ruler</label><select id="ruler"><option value="off">Off</option><option value="on">On</option></select></div>
  </div>
@@ -80,7 +211,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22p
   <div class="field"><label>Label width (mm)</label><input id="customWidth" type="number" value="12" min="12" max="12" disabled></div>
   <div class="field"><label>Label height (mm)</label><input id="customHeight" type="number" value="50" min="10" max="100"></div>
  </div>
- <h3>Label / media settings</h3>
+ <div class="row" style="margin-top:10px"><button class="secondary" id="loadHt20Template">Load HT20pro template</button><button class="secondary" id="blankLabel">New blank label</button></div><h3>Label / media settings</h3>
  <div class="row">
   <div class="field"><label>Label length (mm)</label><input id="length" type="number" min="10" max="100" value="50"></div>
   <div class="field"><label>Print width (mm)</label><input value="12 mm (fixed / 96 dots)" disabled></div>
@@ -90,7 +221,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22p
   <div class="field"><label>Media</label><select id="media"><option value="gap">Die-cut / Gap</option><option value="continuous">Continuous</option></select></div>
  </div>
  <div class="row" style="margin-top:8px">
-  <div class="field"><label>Density</label><select id="density"><option value="24">Light</option><option value="32" selected>Normal</option><option value="39">Dark</option></select></div>
+  <div class="field"><label>Density</label><select id="density"><option value="24">Low</option><option value="32" selected>Medium</option><option value="39">High</option></select></div>
   <div class="field"><label>Copies per serial</label><input id="copies" type="number" min="1" max="20" value="1"></div>
  </div>
  <h3>Sequential barcode printing</h3>
@@ -100,7 +231,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22p
   <div class="field"><label>Digits</label><select id="digits"><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
  </div>
  <div class="field" style="margin-top:8px"><label>Number of serial labels</label><input id="count" type="number" min="1" max="500" value="5"></div>
- <div class="row" style="margin-top:9px"><button class="secondary" id="previewBatch">Preview batch</button><button id="printBatch" disabled>Print batch</button></div>
+ <div class="row" style="margin-top:9px"><button class="secondary" id="previewBatch">Preview batch</button><button id="printBatch" disabled>Bluetooth batch</button></div>
+ <div class="row" style="margin-top:8px"><button class="secondary" id="saveDesign">Save design</button><button class="secondary" id="loadDesign">Open saved</button><button class="secondary" id="exportDesign">Export design</button></div>
+ <div class="row" style="margin-top:8px"><button class="secondary" id="verifyScan">Scan test image</button><span class="status" id="scanResult">Barcode scan verification ready</span></div>
  <div class="preview" id="batchPreview" style="margin-top:8px"></div>
  <h3>Printer tools</h3>
  <div class="row"><button class="secondary" id="refreshStatus" disabled>Read status</button><button class="secondary" id="feed" disabled>Feed / re-align</button></div>
@@ -108,7 +241,26 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 22p
  <h3>Activity</h3><div id="log">Ready. Connect the printer to begin.</div>
 </aside>
 </main>
-<footer>Prints directly over BLE from a supported browser. Keep this tab open and the phone screen awake during a batch.</footer>
+
+<div id="bottomDock">
+ <button id="moduleButton"><span class="sym">▦</span>Module</button>
+ <button id="centerDock"><span class="sym">✣</span>Center</button>
+ <button id="lockDock"><span class="sym">♙</span>Lock</button>
+ <button id="copyDock"><span class="sym">⊞</span>Copy</button>
+ <button id="rotateDock"><span class="sym">⟳</span>Rotate</button>
+ <button id="undoDock"><span class="sym">↶</span>Undo</button>
+ <button id="revertDock"><span class="sym">↷</span>Revert</button>
+ <button id="deleteDock"><span class="sym">▤</span>Delete</button>
+ <button id="editSelected"><span class="sym">☷</span>Edit</button>
+</div>
+<div id="moduleDrawer"></div>
+<div id="objectDrawer"></div>
+<div id="settingsDrawer"><button id="closeSettings">Close ×</button><div id="settingsContent"></div></div>
+<div id="actionBar">
+ <button id="saveDock"><span class="sym">▣</span>Save</button>
+ <button id="printDock"><span class="sym">▤</span>Print</button>
+</div>
+<footer>Prints directly over BLE from a supported browser. Use System / Cloud Print for printers exposed by your device, or Bluetooth batch for a compatible WP9529.</footer>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -121,7 +273,7 @@ const WRITE='0000fff1-0000-1000-8000-00805f9b34fb';
 const NOTIFY='0000fff4-0000-1000-8000-00805f9b34fb';
 const MM=8; // WP9529 print head is 8 dots/mm, 96 dots across.
 let device=null,server=null,service=null,writer=null,notifier=null,selected=null,objects=[],idCounter=1;
-let notificationQueue=[],notificationWaiters=[],paused=false,printing=false;let undoStack=[],redoStack=[],initialObjects=null,excelRows=[],scanStream=null;
+let notificationQueue=[],notificationWaiters=[],paused=false,printing=false;let undoStack=[],redoStack=[],initialObjects=null,excelRows=[],scanStream=null,templateEnabled=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(msg){let el=$('log');let line=document.createElement('div');line.textContent=new Date().toLocaleTimeString()+'  '+msg;el.prepend(line);while(el.children.length>25)el.lastChild.remove()}
 function setConnection(state,msg){$('connection').textContent=msg;$('deviceName').textContent=device?(device.name||'WP9529'):'No printer';$('printerStatus').textContent=state;$('disconnect').disabled=!server;$('printBatch').disabled=!writer||printing;$('refreshStatus').disabled=!writer;$('feed').disabled=!writer}
@@ -146,15 +298,16 @@ function redo(){if(!redoStack.length)return;let s=redoStack.pop();undoStack.push
 function add(type,extra={}){saveHistory();let o={type,x:2,y:1,w:type==='barcode'?42:type==='qr'?9:type==='shape'?8:20,h:type==='barcode'?9:type==='qr'?9:type==='shape'?8:4,text:type==='text'?'Sample text':type==='date'?new Date().toISOString().slice(0,10):'HT2P249268450',font:2.2,bold:false,align:'left',rotation:0,locked:false,color:'#111111',...extra,id:idCounter++};if(type==='line'){o.w=46;o.h=.25}if(type==='icon'){o.text='★';o.w=5;o.h=5}if(type==='serial'){o.text='${SERIAL}';o.w=28;o.h=4}if(type==='shape'){o.shape='rect'}objects.push(o);select(o.id);render()}
 function select(id){selected=id;render();renderEditor()}
 function displayValue(o,serial){if(o.type==='serial')return serial||o.text.replace('${SERIAL}',$('prefix').value+String($('start').value).padStart(Number($('digits').value), '0'));if(o.type==='date')return o.text||new Date().toISOString().slice(0,10);return o.text}
-function render(){let root=$('label');root.innerHTML='';let d=dims();root.style.aspectRatio=d.length+'/12';$('labelBadge').textContent=d.length+' × 12 mm';if(d.length===50)root.append(templatePreviewNode());
+function render(){let root=$('label');root.innerHTML='';let d=dims();root.style.aspectRatio=d.length+'/12';$('labelBadge').textContent='12 × '+d.length+' mm';if(d.length===50&&templateEnabled)root.append(templatePreviewNode());
  for(let o of objects){let el=document.createElement('div');el.className='item '+o.type+(o.id===selected?' sel':'')+(o.locked?' locked':'');el.style.left=(o.x/d.length*100)+'%';el.style.top=(o.y/12*100)+'%';el.style.width=(o.w/d.length*100)+'%';el.style.height=(o.h/12*100)+'%';el.style.transform=`rotate(${o.rotation||0}deg)`;el.style.transformOrigin='center';el.style.color=o.color||'#111';el.style.fontWeight=o.bold?'bold':'normal';el.style.fontSize=`${Math.max(7,o.font*MM*96/96)}px`;el.style.textAlign=o.align||'left';
  if(['text','serial','date','icon'].includes(o.type)){el.textContent=displayValue(o);if(o.type==='icon')el.style.fontSize=Math.max(14,o.font*10)+'px'}
  if(o.type==='line'){el.style.background=o.color||'#111'}
  if(o.type==='shape'){el.style.border=(o.fill?'0':'1.2px solid '+(o.color||'#111'));el.style.background=o.fill?(o.color||'#111'):'transparent';el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='round'?'5px':'0'}
  if(o.type==='image'&&o.src){let im=document.createElement('img');im.src=o.src;im.style.width='100%';im.style.height='100%';im.style.objectFit='contain';el.append(im)}
- if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.append(svg);try{JsBarcode(svg,displayValue(o),{format:o.format||'CODE128',displayValue:o.showValue!==false,fontSize:Math.max(8,o.font*4),margin:0,height:Math.max(10,o.h*MM*.65),width:o.barWidth||1})}catch(e){el.textContent='Invalid barcode'}}
+ if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.append(svg);try{JsBarcode(svg,displayValue(o),{format:o.format||'CODE128',displayValue:o.showValue!==false,fontSize:Math.max(8,o.font*4),margin:8,height:Math.max(10,o.h*MM*.65),width:o.barWidth||1})}catch(e){el.textContent='Invalid barcode'}}
  if(o.type==='qr'&&window.QRCode)new QRCode(el,{text:o.text,width:100,height:100,correctLevel:QRCode.CorrectLevel.M});
- el.addEventListener('pointerdown',e=>{e.preventDefault();if(o.locked){select(o.id);return}select(o.id);saveHistory();let sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,rect=root.getBoundingClientRect();el.setPointerCapture(e.pointerId);function move(ev){let nx=ox+(ev.clientX-sx)/rect.width*d.length,ny=oy+(ev.clientY-sy)/rect.height*12;o.x=Math.max(0,Math.min(d.length-o.w,nx));o.y=Math.max(0,Math.min(12-o.h,ny));render()}function up(){el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up)}el.addEventListener('pointermove',move);el.addEventListener('pointerup',up)});
+ el.addEventListener('pointerdown',e=>{if(e.target.dataset.resize) return;e.preventDefault();e.stopPropagation();select(o.id);if(o.locked)return;saveHistory();let sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,rect=root.getBoundingClientRect();const move=ev=>{let nx=ox+(ev.clientX-sx)/rect.width*d.length,ny=oy+(ev.clientY-sy)/rect.height*12;o.x=Math.max(0,Math.min(d.length-o.w,nx));o.y=Math.max(0,Math.min(12-o.h,ny));render()};const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true})});
+ if(o.id===selected&&!o.locked){let h=document.createElement('span');h.dataset.resize='se';h.style.cssText='position:absolute;width:13px;height:13px;right:-2px;bottom:-2px;background:#111;border:2px solid #fff;border-radius:2px;z-index:4;cursor:nwse-resize;touch-action:none';h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();saveHistory();let sx=e.clientX,sy=e.clientY,ow=o.w,oh=o.h,rect=root.getBoundingClientRect();const move=ev=>{o.w=Math.max(.5,Math.min(d.length-o.x,ow+(ev.clientX-sx)/rect.width*d.length));o.h=Math.max(.5,Math.min(12-o.y,oh+(ev.clientY-sy)/rect.height*12));render()};const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true})});el.append(h)}
  el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});root.append(el)}
 }
 function field(host,label,key,type='text',opts={}){let box=document.createElement('div');box.className='field';box.style.minWidth='105px';let l=document.createElement('label');l.textContent=label;let inp=document.createElement(type==='select'?'select':'input');if(type!=='select')inp.type=type;else (opts.options||[]).forEach(v=>{let op=document.createElement('option');op.value=v[0];op.textContent=v[1];inp.append(op)});inp.value=objects.find(x=>x.id===selected)?.[key]??'';if(opts.step)inp.step=opts.step;if(opts.min!==undefined)inp.min=opts.min;if(opts.max!==undefined)inp.max=opts.max;inp.addEventListener('change',()=>{let o=objects.find(x=>x.id===selected);if(!o)return;saveHistory();o[key]=type==='number'?Number(inp.value):inp.value;render()});box.append(l,inp);host.append(box)}
@@ -208,13 +361,13 @@ $('connect').onclick=connect;$('disconnect').onclick=disconnect;
 $('refreshStatus').onclick=async()=>{try{let s=await readStatus();$('printerStatus').textContent=s.state?'Printing':'Idle';log(`Status ${s.width}mm/${s.dots} dots; state ${s.state}`)}catch(e){log('Status error: '+e.message);alert(e.message)}};
 $('feed').onclick=async()=>{if(!confirm('Send the WP9529 reset/feed preparation command? This may move the label roll.'))return;try{await command([0x04],[0x04],4000);log('Printer job reset command acknowledged. Use physical feed/re-align if registration is off.')}catch(e){alert(e.message);log(e.message)}};
 function renderRaster(serial){return new Promise(async(resolve,reject)=>{try{
- const d=dims(),W=Math.round(d.length*MM),H=96,land=document.createElement('canvas');land.width=W;land.height=H;let c=land.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);if(d.length===50){let svgImg=new Image();svgImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(templateSvg());await new Promise((r,j)=>{svgImg.onload=r;svgImg.onerror=j});c.drawImage(svgImg,0,0,W,H)}
+ const d=dims(),W=Math.round(d.length*MM),H=96,land=document.createElement('canvas');land.width=W;land.height=H;let c=land.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);if(d.length===50&&templateEnabled){let svgImg=new Image();svgImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(templateSvg());await new Promise((r,j)=>{svgImg.onload=r;svgImg.onerror=j});c.drawImage(svgImg,0,0,W,H)}
  for(let o of objects){let x=o.x*MM,y=o.y*MM,w=o.w*MM,h=o.h*MM;c.save();c.translate(x+w/2,y+h/2);c.rotate((o.rotation||0)*Math.PI/180);c.translate(-w/2,-h/2);c.fillStyle='#000';
  if(['text','serial','date','icon'].includes(o.type)){c.fillStyle=o.color||'#111';c.font=`${o.bold?'bold ':''}${Math.max(7,o.font*MM)}px Arial`;c.textBaseline='middle';c.textAlign=o.align||'left';let val=o.type==='serial'?serial:o.type==='date'?(o.text||new Date().toISOString().slice(0,10)):o.text;c.fillText(val,o.align==='center'?w/2:o.align==='right'?w:0,h/2,w)}
  else if(o.type==='line')c.fillRect(0,0,w,Math.max(1,h));
  else if(o.type==='shape'){c.strokeStyle=o.color||'#111';c.fillStyle=o.fill?(o.color||'#111'):'transparent';if(o.shape==='circle'){c.beginPath();c.ellipse(w/2,h/2,w/2,h/2,0,0,Math.PI*2);o.fill?c.fill():c.stroke()}else{o.fill?c.fillRect(0,0,w,h):c.strokeRect(0,0,w,h)}}
  else if(o.type==='image'&&o.src){let im=new Image();im.src=o.src;await new Promise((r,j)=>{im.onload=r;im.onerror=j});c.drawImage(im,0,0,w,h)}
- else if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,serial,{format:o.format||'CODE128',displayValue:o.showValue!==false,fontSize:Math.max(7,o.font*MM),margin:0,height:Math.max(10,h-4),textMargin:1,width:o.barWidth||1});let xml=new XMLSerializer().serializeToString(svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await new Promise((r,j)=>{img.onload=r;img.onerror=j});c.drawImage(img,0,0,w,h)}
+ else if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,serial,{format:o.format||'CODE128',displayValue:o.showValue!==false,fontSize:Math.max(7,o.font*MM),margin:8,height:Math.max(10,h-4),textMargin:1,width:o.barWidth||1});let xml=new XMLSerializer().serializeToString(svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await new Promise((r,j)=>{img.onload=r;img.onerror=j});c.drawImage(img,0,0,w,h)}
  else if(o.type==='qr'){let holder=document.createElement('div');new QRCode(holder,{text:o.text,width:Math.max(24,Math.round(w)),height:Math.max(24,Math.round(h)),correctLevel:QRCode.CorrectLevel.M});let q=holder.querySelector('canvas');if(q)c.drawImage(q,0,0,w,h)}
  c.restore()}
  // Rotate landscape composition into printer raster: 96 dots across x label length dots.
@@ -245,8 +398,66 @@ async function printOne(serial){let {rows,height}=await renderRaster(serial),d=d
 }
 $('printBatch').onclick=async()=>{if(!writer||printing)return;let vals;try{vals=serialValues()}catch(e){alert(e.message);return}if(!objects.some(o=>o.type==='barcode')){alert('Add a Code 128 object first.');return}if($('media').value==='gap'&&(!(Number($('gap').value)>0)||!Number.isFinite(Number($('gap').value)))){alert('Enter the measured gap between labels in millimetres before printing. Do not guess this value.');return}if(!confirm(`Print ${vals.length} serial labels? First: ${vals[0]} Last: ${vals[vals.length-1]}.`))return;
  printing=true;$('printBatch').disabled=true;try{for(let i=0;i<vals.length;i++){setConnection('Printing',`Printing ${i+1}/${vals.length}: ${vals[i]}`);log(`Printing ${i+1}/${vals.length} ${vals[i]}`);await printOne(vals[i]);$('start').value=String(Number($('start').value)+1);localStorage.setItem('xe_wp9529_next_serial',$('start').value)}setConnection('Connected',`Completed ${vals.length} serial labels. Verify the physical output.`);log('Batch complete')}catch(e){setConnection('Print error',e.message);log('PRINT ERROR: '+e.message);alert('Printing stopped: '+e.message+'\nCheck printer, labels and BLE connection before resuming.')}finally{printing=false;$('printBatch').disabled=!writer}};
+
+function designPayload(){return {version:6,name:$('labelName').value||'Untitled label',labelLength:$('length').value,gap:$('gap').value,media:$('media').value,density:$('density').value,objects:objects,updated:new Date().toISOString()}}
+function saveDesign(){let name=prompt('Name this label design', $('labelName').value||'HT20pro label');if(name===null)return;let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let payload=designPayload();payload.name=name;all[name]=payload;try{localStorage.setItem('xe_label_saved_designs',JSON.stringify(all));$('labelName').value=name;log('Saved design: '+name);refreshHomeSaved();alert('Design saved on this browser/device.')}catch(e){alert('Could not save design. Browser storage may be full: '+e.message)}}
+function loadDesign(){let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);if(!names.length)return alert('No saved designs on this browser yet.');let name=prompt('Enter saved design name:\n'+names.join('\n'),names[0]);if(!name||!all[name])return;let p=all[name];saveHistory();objects=p.objects||[];selected=objects[0]?.id||null;$('labelName').value=p.name||name;$('length').value=p.labelLength||50;$('customHeight').value=p.labelLength||50;$('gap').value=p.gap||'';$('media').value=p.media||'gap';$('density').value=p.density||'32';idCounter=Math.max(1,...objects.map(o=>Number(o.id)||0))+1;render();renderEditor();batchPreview();log('Loaded design: '+name)}
+function exportDesign(){let blob=new Blob([JSON.stringify(designPayload(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(($('labelName').value||'xe-label').replace(/[^a-z0-9_-]/gi,'_'))+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('saveDesign').onclick=saveDesign;$('loadDesign').onclick=loadDesign;$('exportDesign').onclick=exportDesign;
+async function browserPrint(){let pop=window.open('','_blank');if(!pop){alert('Allow pop-ups for this website to use system/cloud printing.');return}try{let values=serialValues();let pages=[];for(let i=0;i<values.length;i++){let raster=await renderRaster(values[i]);let cv=document.createElement('canvas');cv.width=96;cv.height=raster.height;let ctx=cv.getContext('2d'),id=ctx.createImageData(96,raster.height);for(let y=0;y<raster.height;y++)for(let x=0;x<96;x++){let bit=(raster.rows[y*12+(x>>3)]>>(7-(x&7)))&1,k=(y*96+x)*4,v=bit?0:255;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=255}ctx.putImageData(id,0,0);pages.push(cv.toDataURL('image/png'))}pop.document.write('<!doctype html><html><head><title>XE Label Print</title><style>@page{size:50mm 12mm;margin:0}html,body{margin:0;padding:0}section{width:50mm;height:12mm;page-break-after:always;display:flex;align-items:center;justify-content:center}img{width:50mm;height:12mm;object-fit:fill}</style></head><body>'+pages.map(x=>'<section><img src="'+x+'"></section>').join('')+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');pop.document.close();log('Opened system print dialog for '+values.length+' label(s). Choose an available local, network or cloud printer.')}catch(e){pop.close();alert('Browser print failed: '+e.message)}}
+$('browserPrint').onclick=browserPrint;
+$('verifyScan').onclick=async()=>{if(!('BarcodeDetector'in window)){alert('BarcodeDetector is not available in this browser. Use a barcode scanner app or compatible Chrome browser to test a printed label.');return}try{let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;let bmp=await createImageBitmap(f.files[0]),det=new BarcodeDetector({formats:['code_128','ean_13','code_39','qr_code']});let found=await det.detect(bmp);let got=found.map(x=>x.rawValue);$('scanResult').textContent=got.length?'Read: '+got.join(', '):'No barcode detected';if(!got.length)alert('No barcode detected. Try a sharper, straight-on photo with good contrast.');else log('Scanner read: '+got.join(', '))};f.click()}catch(e){alert('Scan verification failed: '+e.message)}};
+
 $('start').value=localStorage.getItem('xe_wp9529_next_serial')||'450';
-add('barcode');objects[0].x=5.25;objects[0].y=6.35;objects[0].w=34.3;objects[0].h=5.4;objects[0].font=1.05;objects[0].text='HT2P249268450';initialObjects=JSON.stringify(objects);undoStack=[snapshot()];$('customHeight').value='50';render();renderEditor();batchPreview();
+
+// Reorganize the editor into the iLabel-style mobile workspace.
+const section=document.querySelector('main>section.panel');
+const moduleGrid=section.querySelector('.toolgrid');
+const canvas=section.querySelector('.canvas-wrap');
+const tabs=section.querySelector('.tabs');
+const alignPanel=section.querySelector('#tab-align');
+const contentPanel=section.querySelector('#tab-content');
+const stylePanel=section.querySelector('#tab-style');
+const editorPanel=section.querySelector('#editor');
+const settingsAside=document.querySelector('aside');
+$('moduleDrawer').append(moduleGrid);
+$('objectDrawer').append(tabs,alignPanel,contentPanel,stylePanel,document.createElement('h3'),editorPanel);
+$('settingsContent').append(settingsAside);
+$('settingsContent').querySelector('aside').style.display='block';
+$('settingsContent').querySelector('aside').style.width='100%';
+$('settingsContent').querySelector('aside').style.maxWidth='none';
+$('settingsContent').querySelector('aside').style.padding='0';
+$('settingsContent').querySelector('aside').style.border='0';
+$('settingsContent').querySelector('aside').style.boxShadow='none';
+$('topLabelName').textContent='New label';
+$('loadHt20Template').onclick=()=>{templateEnabled=true;$('labelName').value='HT20pro';$('topLabelName').textContent='HT20pro';render();log('HT20pro template loaded')};$('blankLabel').onclick=()=>{templateEnabled=false;objects=[];selected=null;saveHistory();$('labelName').value='New label';$('topLabelName').textContent='New label';render();renderEditor();log('Blank 12 × 50 mm label created')};
+$('settingsButton').onclick=()=>{$('settingsDrawer').classList.toggle('open');$('moduleDrawer').classList.remove('open');$('objectDrawer').classList.remove('open')};
+$('closeSettings').onclick=()=>$('settingsDrawer').classList.remove('open');
+$('moduleButton').onclick=()=>{$('moduleDrawer').classList.toggle('open');$('objectDrawer').classList.remove('open');$('settingsDrawer').classList.remove('open')};
+$('editSelected').onclick=()=>{$('objectDrawer').classList.toggle('open');$('moduleDrawer').classList.remove('open')};
+$('centerDock').onclick=()=>$('centerPage').click();
+$('lockDock').onclick=()=>$('lockObject').click();
+$('copyDock').onclick=()=>$('copyObject').click();
+$('rotateDock').onclick=()=>$('rotateObject').click();
+$('undoDock').onclick=()=>$('undo').click();
+$('revertDock').onclick=()=>$('revert').click();
+$('deleteDock').onclick=()=>$('delete').click();
+$('saveDock').onclick=()=>{saveDesign();$('topLabelName').textContent=$('labelName').value||'New label'};
+$('printDock').onclick=()=>browserPrint();
+$('zoomButton').onclick=()=>{let cur=Number(($('zoomButton').textContent||'1').replace('×',''))||1;cur=cur>=1.5?0.8:cur+0.2;$('zoomButton').textContent=cur.toFixed(1)+'×';$('label').style.transform=`scale(${cur})`};
+$('rotateView').onclick=()=>{let label=$('label');label.style.transform=label.style.transform.includes('rotate')?'':'rotate(180deg)';};
+$('backButton').onclick=()=>{if($('settingsDrawer').classList.contains('open'))$('settingsDrawer').classList.remove('open');else if($('moduleDrawer').classList.contains('open'))$('moduleDrawer').classList.remove('open');else $('objectDrawer').classList.remove('open')};
+
+function enterWorkspace(){document.body.classList.add('workspace-active');$('settingsDrawer').classList.remove('open');$('moduleDrawer').classList.remove('open');$('objectDrawer').classList.remove('open')}
+function refreshHomeSaved(){let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);let box=$('homeSavedList');box.innerHTML='';if(!names.length){box.innerHTML='<div class="recent-empty">No saved designs yet. Create your first label and use Save to keep it here.</div>';return}names.slice(-4).reverse().forEach(name=>{let b=document.createElement('button');b.className='home-btn secondary';b.style.cssText='width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center';b.innerHTML='<span>'+name.replace(/[<>]/g,'')+'</span><span>Open ↗</span>';b.onclick=()=>{enterWorkspace();loadDesignByName(name)};box.append(b)})}
+function loadDesignByName(name){let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let p=all[name];if(!p)return alert('Saved design not found.');saveHistory();objects=p.objects||[];selected=objects[0]?.id||null;$('labelName').value=p.name||name;$('length').value=p.labelLength||50;$('customHeight').value=p.labelLength||50;$('gap').value=p.gap||'';$('media').value=p.media||'gap';$('density').value=p.density||'32';idCounter=Math.max(1,...objects.map(o=>Number(o.id)||0))+1;render();renderEditor();batchPreview();$('topLabelName').textContent=p.name||name;log('Loaded design: '+name)}
+$('createNewLabel').onclick=()=>{templateEnabled=false;objects=[];selected=null;saveHistory();$('labelName').value='New label';$('topLabelName').textContent='New label';$('length').value='50';$('customHeight').value='50';render();renderEditor();enterWorkspace()};
+$('createHt20').onclick=()=>{templateEnabled=true;objects=[];selected=null;saveHistory();$('labelName').value='HT20pro';$('topLabelName').textContent='HT20pro';add('text',{x:2,y:1,w:21,h:3,text:'Model: HT20pro',font:2.2,bold:true});add('barcode',{x:5,y:5,w:38,h:5.5,text:'HT2P249268450',font:1.4});enterWorkspace()};
+$('openSavedHome').onclick=()=>{refreshHomeSaved();let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);if(!names.length)return alert('No saved designs yet.');let name=prompt('Enter the saved design name:\\n'+names.join('\\n'),names[names.length-1]);if(name&&all[name]){enterWorkspace();loadDesignByName(name)}};
+$('backButton').onclick=()=>{if($('settingsDrawer').classList.contains('open'))$('settingsDrawer').classList.remove('open');else if($('moduleDrawer').classList.contains('open'))$('moduleDrawer').classList.remove('open');else if($('objectDrawer').classList.contains('open'))$('objectDrawer').classList.remove('open');else{document.body.classList.remove('workspace-active');refreshHomeSaved()}};
+refreshHomeSaved();
+
+objects=[];selected=null;initialObjects=JSON.stringify(objects);undoStack=[snapshot()];$('customHeight').value='50';$('topLabelName').textContent='New label';render();renderEditor();batchPreview();
 })();
 </script>
 </body></html>

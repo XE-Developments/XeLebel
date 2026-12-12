@@ -4,120 +4,345 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>XE Label Studio</title>
+<title>XE Label Studio — Precision Label Editor v15 — v15</title>
 <style>
-:root{
- --ink:#101010;--muted:#707070;--line:rgba(20,20,20,.12);
- --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.82);
- --shadow:0 18px 55px rgba(0,0,0,.09);--radius:22px;
-}
-body{background:#f5f5f5;color:var(--ink)}
-button,.panel,.toolgrid button,#bottomDock button,#actionBar button{
- transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
-}
+:root{--black:#101010;--white:#fff;--ink:#171717;--muted:#777;--line:#e6e6e6;--glass:rgba(255,255,255,.82);--shadow:0 12px 36px rgba(0,0,0,.08)}
+*{box-sizing:border-box}
+html,body{overscroll-behavior:none;margin:0;width:100%;height:100%;overflow:hidden;background:#f1f1f1;color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.97)}
-header{
- background:rgba(15,15,15,.84)!important;color:#fff;
- backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
- border-bottom:1px solid rgba(255,255,255,.16);
- box-shadow:0 8px 28px rgba(0,0,0,.10)
+header{position:fixed;z-index:40;top:0;left:0;right:0;height:70px;padding:0 14px;display:grid;grid-template-columns:42px 1fr 42px 42px 42px;gap:8px;align-items:center;background:rgba(15,15,15,.92)!important;color:#fff;border-bottom:1px solid #ffffff26;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+header button{height:40px;border:0;background:transparent;color:#fff;font-size:25px;border-radius:12px}
+header .head-title{text-align:center;font:22px Georgia,serif;line-height:1.1}
+header .head-title small{display:block;font:14px Georgia,serif;color:#ccc;margin-top:4px}
+header .zoom{font:11px Arial;border:1px solid #ffffff80;width:38px;height:34px}
+main{position:fixed;top:70px;bottom:430px;left:0;right:0;margin:0;padding:0;overflow:hidden;display:block}
+main>section.panel{height:100%;width:100%;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex;flex-direction:column}
+main>section.panel>h2,main>section.panel>.row:first-child,main>section.panel>.status{display:none!important}
+.canvas-wrap{margin:0!important;padding:20px 14px!important;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#fff 0%,#f4f4f4 62%,#ededed 100%);overflow:hidden}
+#label{position:relative;touch-action:none;width:min(84vw,660px);max-width:calc(100vw - 34px);height:auto;aspect-ratio:50/12;background:#fff;border:1px solid #ededed;border-radius:7px;box-shadow:0 14px 34px rgba(0,0,0,.10)!important;overflow:hidden;touch-action:none}
+#label .item{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#label .item.sel{outline:1px dashed #111;outline-offset:1px}
+#label .item.locked{outline:none}#label .resize-handle{touch-action:none;pointer-events:auto;}
+#label .item svg{max-width:100%;max-height:100%}
+#label .item img{pointer-events:none}
+#bottomDock{position:fixed;z-index:32;left:0;right:0;bottom:360px;height:70px;padding:6px 8px;display:flex;align-items:center;justify-content:space-around;gap:2px;background:rgba(255,255,255,.88)!important;border-top:1px solid #e8e8e8;box-shadow:0 -5px 20px #00000006;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow-x:auto}
+#bottomDock button{flex:1 0 48px;min-width:45px;height:58px;border:0;border-radius:9px;background:transparent;color:#555;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:11px Georgia,serif;white-space:nowrap}
+#bottomDock .sym{font:25px Arial,sans-serif;line-height:1;color:#171717}
+#bottomDock button:active{background:#eee}
+#objectDrawer{position:fixed;z-index:31;left:0;right:0;bottom:72px;height:288px;display:block!important;overflow:hidden;padding:0 0 env(safe-area-inset-bottom);background:rgba(255,255,255,.91)!important;border-top:1px solid #e8e8e8;border-radius:0!important;box-shadow:0 -8px 26px #00000008;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#objectDrawer .tabs{height:54px;margin:0!important;padding:0;display:grid;grid-template-columns:repeat(3,1fr);background:#f0f0f0;border:0}
+#objectDrawer .tabs button{border:0;background:transparent;color:#777;font:15px Georgia,serif;border-radius:0}
+#objectDrawer .tabs button.active{background:#fff;color:#111;border-radius:0 0 15px 15px;box-shadow:0 4px 14px #00000006}
+#tab-align,#tab-content,#tab-style{height:calc(100% - 54px);overflow:auto;padding:14px 18px}
+#tab-align[hidden],#tab-content[hidden],#tab-style[hidden]{display:none!important}
+#tab-align .toolrow.align{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+#tab-align .toolrow.align button{height:52px;background:#f1f1f1;border:1px solid transparent;border-radius:12px;color:#222;font-size:20px}
+#tab-align .toolrow:not(.align){display:flex;flex-wrap:wrap;gap:6px}
+#tab-align .toolrow:not(.align) button{background:#f4f4f4;border:1px solid #e7e7e7;border-radius:10px;padding:8px 11px;font-size:12px}
+
+.nudge-panel{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:9px 10px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#ffffff0d,#ffffff06)}
+.nudge-head{display:flex;flex-direction:column;gap:5px;min-width:68px;color:#eee;font-size:11px;font-weight:600}
+.nudge-head label{color:#999;font-size:10px;font-weight:400}
+.nudge-head select{width:72px;height:29px;padding:3px 6px;border:1px solid #ffffff24;border-radius:8px;background:#ffffff10;color:#fff;font-size:11px}
+.nudge-head select option{background:#171717;color:#fff}
+.nudge-pad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,32px);gap:4px;align-items:center;justify-items:center;margin-left:auto}
+.nudge-pad button{width:34px;height:32px;border:1px solid #ffffff25;border-radius:9px;background:linear-gradient(145deg,#ffffff20,#ffffff0a);color:#fff;font-size:19px;line-height:1;box-shadow:inset 0 1px 0 #ffffff12}
+.nudge-pad button:active{background:#fff;color:#111;transform:scale(.92)}
+.nudge-pad [data-nudge="up"]{grid-column:2;grid-row:1}.nudge-pad [data-nudge="left"]{grid-column:1;grid-row:2}.nudge-pad [data-nudge="right"]{grid-column:3;grid-row:2}.nudge-pad [data-nudge="down"]{grid-column:2;grid-row:2}.nudge-dot{display:none}
+.nudge-note{margin:0;color:#999;font-size:9px;line-height:1.4;max-width:88px}
+@media(max-width:390px){.nudge-panel{gap:7px;padding:7px}.nudge-pad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(2,29px);gap:3px}.nudge-pad button{width:30px;height:29px}.nudge-note{max-width:72px;font-size:8px}}
+
+#editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;padding:0!important}
+#editor .field{min-width:0!important;display:flex;flex-direction:column;gap:5px}
+#editor label{font-size:11px;color:#666}
+#editor input,#editor select{width:100%;height:38px;padding:7px 10px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;color:#111}
+#editor>label{grid-column:span 1;font-size:12px}
+#objectDrawer>h3{display:none}
+#objectDrawer:has(#editor) #editor{max-height:210px;overflow:auto}
+#moduleDrawer{position:fixed;z-index:36;left:0;right:0;bottom:72px;height:288px;display:none;overflow:auto;padding:12px;background:rgba(255,255,255,.95)!important;border-top:1px solid #ddd;border-radius:20px 20px 0 0;box-shadow:0 -12px 32px #00000012;backdrop-filter:blur(24px)}
+#moduleDrawer.open{display:block}
+#moduleDrawer .toolgrid{position:static!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#moduleDrawer .toolgrid button{height:82px;border:1px solid #e1e1e1!important;border-radius:13px!important;background:#fff!important;color:#111;font:12px Georgia,serif;box-shadow:0 3px 12px #00000005!important}
+#moduleDrawer .toolgrid button span{display:block;font:27px Arial,sans-serif;margin-bottom:5px}
+#actionBar{position:fixed;z-index:42;left:0;right:0;bottom:0;height:72px;padding:7px 14px calc(7px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;gap:12px;background:rgba(14,14,14,.94)!important;border-top:1px solid #ffffff22;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#actionBar button{height:54px;flex:1;border:1px solid #ffffff50!important;border-radius:12px!important;background:#ffffff0d!important;color:#fff!important;font:16px Georgia,serif;display:flex;align-items:center;justify-content:center;gap:9px}
+#actionBar .sym{font:22px Arial,sans-serif}
+#settingsDrawer{position:fixed;z-index:60;inset:70px 0 0;display:none;overflow:auto;padding:14px 14px 30px;background:rgba(247,247,247,.97)!important;border:0!important;border-radius:0!important;backdrop-filter:blur(24px)}
+#settingsDrawer.open{display:block}
+#settingsDrawer #closeSettings{position:sticky;top:0;float:right;background:#111;color:#fff;border:0;border-radius:10px;padding:9px 14px;z-index:5}
+#settingsDrawer aside{display:block!important;width:100%!important;max-width:none!important;padding:8px 0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#settingsDrawer aside h2{font-size:21px;margin:8px 0 16px}
+#settingsDrawer aside h3{font-size:14px;margin:20px 0 10px}
+#settingsDrawer .settings-grid,#settingsDrawer .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#settingsDrawer .field{min-width:0;display:flex;flex-direction:column;gap:6px}
+#settingsDrawer label{font-size:11px;color:#666}
+#settingsDrawer input,#settingsDrawer select{width:100%;height:40px;padding:8px 10px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#111}
+#settingsDrawer button{min-height:38px;border:1px solid #111;border-radius:10px;background:#111;color:#fff;padding:8px 12px;font-size:12px}
+#settingsDrawer button.secondary{background:#fff;color:#111;border-color:#ddd}
+#settingsDrawer .status{font-size:12px;line-height:1.5;color:#666}
+#settingsDrawer .pill{display:inline-flex;padding:6px 10px;border-radius:20px;background:#eee;font-size:11px}
+#settingsDrawer #log{max-height:110px;overflow:auto;padding:10px;background:#fff;border:1px solid #eee;border-radius:10px;font-size:11px}
+#settingsDrawer .preview{max-height:100px;overflow:auto}
+#settingsDrawer #batchPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#settingsDrawer #batchPreview>div{padding:7px;border:1px solid #ddd;border-radius:9px;background:#fff;font-size:11px}
+input,select,textarea{accent-color:#111}
+.status,footer{display:none!important}
+body:not(.workspace-active) header,body:not(.workspace-active) main,body:not(.workspace-active) #bottomDock,body:not(.workspace-active) #moduleDrawer,body:not(.workspace-active) #objectDrawer,body:not(.workspace-active) #settingsDrawer,body:not(.workspace-active) #actionBar{display:none!important}
+@media(min-width:760px){
+ main{bottom:430px}
+ #label{width:min(72vw,760px)}
+ #settingsDrawer{left:auto;width:460px;box-shadow:-12px 0 40px #0002}
+ #moduleDrawer,#objectDrawer{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100%)}
 }
-.canvas-wrap{
- background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f1f1f1 65%,#e9e9e9 100%);
+@media(max-height:760px){
+ main{bottom:380px}
+ #bottomDock{bottom:310px}
+ #objectDrawer,#moduleDrawer{height:238px}
+ #tab-align,#tab-content,#tab-style{height:calc(100% - 48px)}
+ #objectDrawer .tabs{height:48px}
 }
-#label{
- border-radius:8px!important;
- box-shadow:0 16px 42px rgba(0,0,0,.12)!important;
+@media print{
+ header,#bottomDock,#objectDrawer,#moduleDrawer,#settingsDrawer,#actionBar{display:none!important}
+ main{position:static;display:block;height:auto}
+ .canvas-wrap{padding:0!important;background:#fff!important}
+ #label{width:50mm;height:12mm;max-width:none;box-shadow:none!important}
 }
-#bottomDock,#actionBar,#moduleDrawer,#objectDrawer,#settingsDrawer{
- background:rgba(255,255,255,.76)!important;
- backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
- border-color:rgba(0,0,0,.10)!important;
- box-shadow:0 -10px 35px rgba(0,0,0,.045);
+
+
+.material-library{position:fixed;z-index:61;left:0;right:0;bottom:72px;height:min(390px,58vh);overflow:auto;padding:12px;background:rgba(255,255,255,.97);border-top:1px solid #ddd;box-shadow:0 -12px 32px #0002;backdrop-filter:blur(24px)}
+.material-library[hidden]{display:none!important}
+.material-head{display:flex;align-items:center;justify-content:space-between;padding:3px 2px 12px;font-size:15px}
+.material-head button,.material-cats button{border:1px solid #ddd;background:#fff;border-radius:10px;padding:8px 12px;color:#111}
+.material-cats{display:flex;gap:6px;overflow:auto;padding-bottom:10px}
+.material-cats button.active{background:#111;color:#fff;border-color:#111}
+.material-items{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.material-items button{height:58px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#111;font-size:25px}
+.material-items button small{display:block;font-size:9px;color:#777}
+@media(min-width:760px){.material-library{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100%)}}
+/* ───────────────── XE LIQUID GLASS DESIGN SYSTEM ───────────────── */
+:root{
+ --bg:#080808;--surface:rgba(255,255,255,.075);--surface-strong:rgba(255,255,255,.12);
+ --glass-border:rgba(255,255,255,.16);--glass-highlight:rgba(255,255,255,.32);
+ --text:#f7f7f7;--subtext:rgba(255,255,255,.62);--muted-dark:#a4a4a4;
+ --glass-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);
+ --ease:cubic-bezier(.2,.75,.25,1);
 }
-#actionBar{background:rgba(12,12,12,.90)!important;border-top:1px solid rgba(255,255,255,.18)!important}
-#actionBar button{
- background:rgba(255,255,255,.08)!important;color:#fff!important;
- border:1px solid rgba(255,255,255,.28)!important;border-radius:15px!important;
- backdrop-filter:blur(16px);font-weight:600;letter-spacing:.2px
-}
-#bottomDock button{border-radius:12px;margin:0 1px}
-#bottomDock button:active{background:#e7e7e7}
-.toolgrid button{
- background:rgba(255,255,255,.72)!important;border:1px solid rgba(0,0,0,.11)!important;
- border-radius:16px!important;box-shadow:0 7px 20px rgba(0,0,0,.035)
-}
-#moduleDrawer,#objectDrawer,#settingsDrawer{border-radius:22px 22px 0 0}
-input,select,textarea{
- background:rgba(255,255,255,.82)!important;border:1px solid rgba(0,0,0,.14)!important;
- border-radius:12px!important;outline:none
-}
-.panel{background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.08);border-radius:20px;box-shadow:var(--shadow)}
-#settingsDrawer{background:rgba(247,247,247,.90)!important}
-#closeSettings{border-radius:12px;background:#111;color:#fff}
-#homeScreen{
- position:fixed;inset:0;z-index:1000;overflow:auto;
- display:flex;align-items:center;justify-content:center;padding:24px;
+html,body{background:#080808;color:#f7f7f7}
+body:before{
+ content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
  background:
- radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.98) 0%,rgba(255,255,255,0) 34%),
- radial-gradient(ellipse at 90% 85%,rgba(0,0,0,.08) 0%,rgba(0,0,0,0) 34%),
- linear-gradient(145deg,#f8f8f8 0%,#e9e9e9 48%,#f7f7f7 100%);
+ radial-gradient(ellipse at 18% 15%,rgba(255,255,255,.12),transparent 32%),
+ radial-gradient(ellipse at 82% 25%,rgba(170,170,170,.10),transparent 28%),
+ radial-gradient(ellipse at 50% 90%,rgba(255,255,255,.07),transparent 35%);
+ filter:blur(22px);animation:ambientFloat 18s ease-in-out infinite alternate;
 }
-.home-shell{width:min(980px,100%);margin:auto}
-.home-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px}
+@keyframes ambientFloat{0%{transform:translate3d(-1%,0,0) scale(1)}100%{transform:translate3d(1.5%,-1.5%,0) scale(1.05)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes softPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 5px rgba(255,255,255,.045)}}
+@keyframes drawerIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sheen{0%{background-position:180% 0}100%{background-position:-180% 0}}
+button,input,select,textarea{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{transition:transform .2s var(--ease),background .25s ease,border-color .25s ease,box-shadow .25s ease,color .25s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button:active{transform:scale(.965)}
+/* Welcome / project hub */
+#homeScreen{
+ position:fixed;inset:0;z-index:100;display:block;overflow:auto;overscroll-behavior:contain;
+ padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+ color:#f8f8f8;background:
+ radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.12),transparent 36%),
+ radial-gradient(ellipse at 100% 40%,rgba(255,255,255,.075),transparent 32%),
+ linear-gradient(145deg,#171717 0%,#080808 55%,#141414 100%);
+ animation:riseIn .65s var(--ease) both;
+}
+.home-shell{width:min(100%,1040px);margin:0 auto}
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 48px}
 .brand-mark{display:flex;align-items:center;gap:12px}
-.brand-icon{
- width:46px;height:46px;border-radius:15px;background:#111;color:#fff;
- display:grid;place-items:center;font-size:23px;box-shadow:0 10px 24px #0002
-}
-.brand-name{font-size:16px;font-weight:800;letter-spacing:1.8px}
-.brand-sub{font-size:10px;color:#777;letter-spacing:2.3px;margin-top:4px}
-.home-version{font-size:11px;color:#555;border:1px solid #ccc;border-radius:30px;padding:8px 12px}
-.hero-copy{max-width:650px;margin:0 0 28px}
-.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;color:#666;text-transform:uppercase;margin-bottom:14px}
-.hero-title{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-3px;font-weight:750;margin:0 0 18px}
-.hero-title span{color:#777}
-.hero-desc{font-size:15px;line-height:1.7;color:#666;max-width:510px}
-.home-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
+.brand-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;color:#111;background:linear-gradient(145deg,#fff,#bdbdbd);font-size:27px;box-shadow:0 8px 26px #0008,inset 0 1px 1px #fff}
+.brand-name{font-size:13px;font-weight:800;letter-spacing:.16em}
+.brand-sub,.home-version{font-size:9px;letter-spacing:.18em;color:#aaa;margin-top:4px}
+.home-version{border:1px solid #ffffff25;padding:8px 11px;border-radius:99px;background:#ffffff08;backdrop-filter:blur(12px)}
+.hero-copy{max-width:720px;margin:0 auto 34px;text-align:center;animation:riseIn .75s .08s var(--ease) both}
+.hero-eyebrow{display:inline-flex;padding:8px 13px;border:1px solid #ffffff26;border-radius:99px;background:rgba(255,255,255,.07);color:#ddd;font-size:10px;letter-spacing:.13em;text-transform:uppercase;backdrop-filter:blur(14px)}
+.hero-title{margin:18px 0 12px;font-size:clamp(42px,10vw,76px);line-height:.98;letter-spacing:-.065em;font-weight:650}
+.hero-title span{color:#a8a8a8;background:linear-gradient(100deg,#fff 5%,#777 48%,#eee 85%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-desc{max-width:560px;margin:auto;color:#aaa;font-size:14px;line-height:1.7}
+.home-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:stretch}
 .glass-card{
- background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.9);
- border-radius:26px;padding:24px;box-shadow:0 18px 55px rgba(0,0,0,.07);
- backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)
+ position:relative;overflow:hidden;padding:22px;border:1px solid var(--glass-border);border-radius:24px;
+ background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 55%,rgba(255,255,255,.075));
+ box-shadow:var(--glass-shadow);backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%);
+ animation:riseIn .7s var(--ease) both;
 }
-.create-card{background:rgba(255,255,255,.78)}
-.card-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#777;font-weight:700}
-.card-title{font-size:22px;font-weight:700;margin:10px 0 8px}
-.card-desc{font-size:13px;line-height:1.6;color:#666}
-.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.home-btn{
- border:1px solid #111;background:#111;color:#fff;border-radius:14px;padding:14px 18px;
- font-size:13px;font-weight:700;cursor:pointer;min-height:48px
+.glass-card:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ffffff80,transparent);pointer-events:none}
+.glass-card:after{content:"";position:absolute;width:190px;height:190px;right:-100px;top:-120px;border-radius:50%;background:#fff;opacity:.055;filter:blur(3px);pointer-events:none}
+.glass-card:nth-child(2){animation-delay:.12s}
+.card-label{font-size:10px;text-transform:uppercase;letter-spacing:.17em;color:#aaa}
+.card-title{font-size:24px;font-weight:650;letter-spacing:-.04em;margin:10px 0}
+.card-desc{font-size:12px;color:#aaa;line-height:1.65;max-width:440px}
+.size-chip{display:inline-flex;align-items:center;gap:8px;margin:18px 0;padding:9px 12px;border-radius:12px;border:1px solid #ffffff24;background:#ffffff0c;color:#bbb;font-size:11px}
+.size-chip strong{color:#fff}
+.home-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.home-btn{min-height:46px;padding:0 16px;border:1px solid #fff!important;border-radius:14px!important;background:linear-gradient(135deg,#fff,#d4d4d4)!important;color:#111!important;font-size:12px;font-weight:750;box-shadow:0 8px 24px #0004}
+.home-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0007}
+.home-btn.secondary{background:#ffffff0d!important;color:#fff!important;border-color:#ffffff35!important;backdrop-filter:blur(12px)}
+.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid #ffffff1a}
+.feature-mini{display:flex;flex-direction:column;gap:5px}
+.feature-mini strong{font-size:11px;color:#eee}
+.feature-mini span{font-size:10px;color:#888}
+.recent-list{display:grid;gap:8px;margin:18px 0;max-height:180px;overflow:auto}
+.recent-empty{padding:16px;border:1px dashed #ffffff2b;border-radius:14px;color:#888;font-size:11px;line-height:1.5}
+.home-footer{text-align:center;color:#666;font-size:9px;letter-spacing:.17em;margin-top:26px}
+/* Editor chrome */
+header{
+ background:rgba(12,12,12,.76)!important;border-bottom:1px solid #ffffff20;
+ box-shadow:0 8px 30px #0003;backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);
 }
-.home-btn.secondary{background:rgba(255,255,255,.72);color:#111;border-color:rgba(0,0,0,.16)}
-.size-chip{display:inline-flex;align-items:center;gap:8px;background:#eee;border-radius:10px;padding:9px 12px;font-size:12px;margin-top:15px}
-.recent-list{display:grid;gap:9px;margin-top:17px}
-.recent-empty{border:1px dashed #c9c9c9;border-radius:14px;padding:18px;color:#777;font-size:12px;line-height:1.6}
-.home-footer{font-size:10px;letter-spacing:1px;color:#888;margin-top:25px;text-align:center}
-.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-.feature-mini{background:rgba(245,245,245,.75);border:1px solid #e7e7e7;border-radius:14px;padding:13px}
-.feature-mini strong{display:block;font-size:12px;margin-bottom:5px}
-.feature-mini span{font-size:10px;color:#777}
-body.workspace-active #homeScreen{display:none}
-body:not(.workspace-active) header,
-body:not(.workspace-active) main,
-body:not(.workspace-active) #bottomDock,
-body:not(.workspace-active) #moduleDrawer,
-body:not(.workspace-active) #objectDrawer,
-body:not(.workspace-active) #settingsDrawer,
-body:not(.workspace-active) #actionBar{display:none!important}
-@media(max-width:680px){
- #homeScreen{padding:20px 16px;align-items:flex-start}
- .home-top{margin-bottom:40px}
+header .head-title{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:16px;font-weight:650;letter-spacing:-.02em}
+header .head-title small{font-family:inherit;font-size:10px;letter-spacing:.08em;color:#aaa}
+header button{border:1px solid transparent;transition:all .22s ease}
+header button:hover{background:#ffffff14;border-color:#ffffff22}
+.canvas-wrap{
+ background:radial-gradient(ellipse at 50% 45%,#fdfdfd 0%,#e9e9e9 65%,#d7d7d7 100%);
+ position:relative;
+}
+.canvas-wrap:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background-image:radial-gradient(#999 0.55px,transparent .55px);background-size:17px 17px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+#label{
+ touch-action:none!important;border:1px solid #d8d8d8;border-radius:5px;
+ box-shadow:0 22px 55px rgba(0,0,0,.17),0 3px 10px #00000012!important;
+ transition:box-shadow .25s ease;
+}
+#label:after{content:"";position:absolute;inset:0;border:1px solid #ffffffaa;pointer-events:none;z-index:20}
+#label .item{cursor:move}
+#label .item.sel{outline:1px dashed #111;outline-offset:2px;filter:drop-shadow(0 1px 2px #0002)}
+#label .resize-handle{box-shadow:0 2px 7px #0005;animation:softPulse 2.2s ease-in-out infinite}
+#bottomDock{
+ background:rgba(18,18,18,.78)!important;border-top:1px solid #ffffff20;
+ box-shadow:0 -12px 35px #0003;backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);
+}
+#bottomDock button{color:#bbb;border-radius:13px;font:10px Inter,system-ui,sans-serif;transition:all .22s var(--ease)}
+#bottomDock button:hover{background:#ffffff12;color:#fff;transform:translateY(-2px)}
+#bottomDock .sym{color:#f4f4f4}
+#bottomDock button:active{background:#ffffff20;transform:scale(.94)}
+#objectDrawer,#moduleDrawer{
+ background:linear-gradient(145deg,rgba(37,37,37,.92),rgba(14,14,14,.94))!important;
+ border:1px solid #ffffff1c;border-bottom:0;border-radius:24px 24px 0 0!important;
+ box-shadow:0 -18px 50px #0007;backdrop-filter:blur(34px) saturate(165%);-webkit-backdrop-filter:blur(34px) saturate(165%);
+}
+#objectDrawer:before,#moduleDrawer:before{content:"";position:absolute;top:8px;left:calc(50% - 19px);width:38px;height:4px;border-radius:9px;background:#ffffff35;pointer-events:none}
+#objectDrawer .tabs{background:#ffffff08;border-bottom:1px solid #ffffff18}
+#objectDrawer .tabs button{color:#999;font:12px Inter,system-ui,sans-serif;font-weight:600;letter-spacing:.02em}
+#objectDrawer .tabs button.active{background:linear-gradient(145deg,#fff,#d8d8d8);color:#111;border-radius:0 0 14px 14px;box-shadow:0 5px 18px #0003}
+#tab-align,#tab-content,#tab-style{color:#eee}
+#tab-align .toolrow.align button,#tab-align .toolrow:not(.align) button{
+ background:linear-gradient(145deg,#ffffff16,#ffffff08);border:1px solid #ffffff1b;color:#eee;
+ box-shadow:inset 0 1px 0 #ffffff10;backdrop-filter:blur(12px);
+}
+#tab-align .toolrow.align button{font-size:21px}
+#tab-align .toolrow.align button:hover,#tab-align .toolrow:not(.align) button:hover{background:#ffffff22;border-color:#ffffff40;transform:translateY(-1px)}
+#tab-align .toolrow:not(.align) button.danger{background:#ffffff0c;color:#fff;border-color:#ffffff25}
+#objectDrawer .status,#tab-content .status,#tab-style .status{color:#aaa}
+#editor .field label,#editor label{color:#aaa}
+#editor input,#editor select,#settingsDrawer input,#settingsDrawer select,#settingsDrawer textarea{
+ color:#f5f5f5;background:rgba(255,255,255,.08);border:1px solid #ffffff25;border-radius:12px;
+ box-shadow:inset 0 1px 0 #ffffff0c;outline:none;
+}
+#editor input:focus,#editor select:focus,#settingsDrawer input:focus,#settingsDrawer select:focus,#settingsDrawer textarea:focus{border-color:#fff;box-shadow:0 0 0 3px #ffffff16}
+#editor select option,#settingsDrawer select option{background:#171717;color:#fff}
+#moduleDrawer{animation:drawerIn .3s var(--ease) both}
+#moduleDrawer .toolgrid button{
+ background:linear-gradient(145deg,#ffffff14,#ffffff08)!important;border:1px solid #ffffff20!important;color:#f4f4f4!important;
+ border-radius:16px!important;box-shadow:inset 0 1px 0 #ffffff10,0 8px 18px #0002!important;
+ transition:transform .22s var(--ease),background .22s ease,border-color .22s ease;
+}
+#moduleDrawer .toolgrid button:hover{transform:translateY(-3px);background:#ffffff20!important;border-color:#ffffff45!important}
+#actionBar{
+ background:rgba(9,9,9,.84)!important;border-top:1px solid #ffffff20;
+ box-shadow:0 -10px 34px #0005;backdrop-filter:blur(32px) saturate(160%);-webkit-backdrop-filter:blur(32px) saturate(160%);
+}
+#actionBar button{
+ position:relative;overflow:hidden;border:1px solid #ffffff35!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#ffffff1a,#ffffff08)!important;color:#fff!important;
+ box-shadow:inset 0 1px 0 #ffffff20,0 7px 20px #0003;font:12px Inter,system-ui,sans-serif;font-weight:650;letter-spacing:.03em;
+}
+#actionBar button:first-child{background:linear-gradient(145deg,#fff,#cfcfcf)!important;color:#111!important;border-color:#fff!important}
+#actionBar button:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff35,0 12px 24px #0005}
+#actionBar button:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff24 48%,transparent 72%);background-size:220% 100%;opacity:0}
+#actionBar button:hover:after{opacity:1;animation:sheen 1s ease}
+#settingsDrawer{
+ color:#f5f5f5;background:rgba(13,13,13,.9)!important;border-left:1px solid #ffffff20!important;
+ box-shadow:-18px 0 55px #0008;backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%);
+ animation:drawerIn .3s var(--ease) both;
+}
+#settingsDrawer aside h2,#settingsDrawer aside h3{color:#f7f7f7}
+#settingsDrawer label{color:#aaa}
+#settingsDrawer button{border:1px solid #fff;background:linear-gradient(145deg,#fff,#d1d1d1);color:#111;border-radius:12px;box-shadow:0 5px 15px #0003}
+#settingsDrawer button.secondary{background:#ffffff0d;color:#fff;border-color:#ffffff28}
+#settingsDrawer .status{color:#aaa}
+#settingsDrawer .pill{background:#ffffff12;color:#eee;border:1px solid #ffffff1a}
+#settingsDrawer #log{background:#ffffff09;color:#ddd;border:1px solid #ffffff1b;border-radius:13px}
+#settingsDrawer #batchPreview>div{background:#ffffff0b;color:#eee;border:1px solid #ffffff1b}
+#settingsDrawer #closeSettings{background:#fff;color:#111;border:0}
+.status,footer{display:none!important}
+/* Entrance and panel state motion */
+body.workspace-active header{animation:riseIn .42s var(--ease) both}
+body.workspace-active .canvas-wrap{animation:riseIn .48s .04s var(--ease) both}
+body.workspace-active #bottomDock{animation:riseIn .42s .08s var(--ease) both}
+body.workspace-active #objectDrawer{animation:riseIn .46s .12s var(--ease) both}
+body.workspace-active #actionBar{animation:riseIn .42s .16s var(--ease) both}
+@media(max-width:640px){
+ #homeScreen{padding-left:15px;padding-right:15px}
+ .home-top{margin-bottom:36px}
  .home-grid{grid-template-columns:1fr}
- .hero-title{letter-spacing:-2px}
- .glass-card{padding:20px;border-radius:22px}
- .feature-row{grid-template-columns:repeat(3,1fr)}
+ .glass-card{padding:19px;border-radius:21px}
+ .hero-desc{font-size:12px}
+ .home-version{font-size:8px}
 }
+@media(min-width:760px){
+ #homeScreen{padding-top:42px}
+ .home-top{margin-bottom:58px}
+ .home-grid{gap:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+
+/* v8 navigation fix: the welcome overlay must leave the hit-testing tree once a workspace opens. */
+#homeScreen{pointer-events:auto}
+#homeScreen button{position:relative;z-index:2;pointer-events:auto;cursor:pointer}
+body.workspace-active #homeScreen{
+ display:none!important;visibility:hidden!important;opacity:0!important;
+ pointer-events:none!important;z-index:-1!important;
+}
+body:not(.workspace-active) #homeScreen{display:block;visibility:visible;opacity:1;pointer-events:auto;z-index:100}
+body.workspace-active header,
+body.workspace-active main,
+body.workspace-active #bottomDock,
+body.workspace-active #actionBar{pointer-events:auto}
+
+
+/* XE Label Studio v11: clear glass, precision selection and free transform */
+:root{--glass:rgba(255,255,255,.14);--xe-glass:rgba(255,255,255,.11);--xe-stroke:rgba(255,255,255,.23)}
+body.workspace-active{background:radial-gradient(ellipse at 18% 0%,#353535 0%,#171717 45%,#090909 100%)}
+header{background:rgba(12,12,12,.62)!important;border-bottom:1px solid rgba(255,255,255,.16);backdrop-filter:blur(32px) saturate(190%);-webkit-backdrop-filter:blur(32px) saturate(190%)}
+.xe-brand{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left;font:700 13px Inter,Arial,sans-serif;letter-spacing:.12em;color:#fff}
+.xe-brand>span{display:flex;flex-direction:column;gap:3px}.xe-brand b{font-weight:900;letter-spacing:.18em}.xe-brand small{font:10px Inter,Arial,sans-serif;color:#aaa;letter-spacing:.05em}.xe-logo{width:34px;height:34px;filter:drop-shadow(0 3px 9px #0008)}
+.canvas-wrap{background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.035) 70%)!important}
+#label .item.sel{outline:none!important;filter:drop-shadow(0 0 2px rgba(255,255,255,.75))}
+#label .item.sel:after{content:"";position:absolute;inset:-2px;border:1px solid rgba(255,255,255,.65);border-radius:2px;pointer-events:none}
+#label .resize-handle{position:absolute;width:11px;height:11px;background:rgba(255,255,255,.95);border:1px solid #222;border-radius:50%;z-index:12;box-shadow:0 1px 5px #0008;touch-action:none;pointer-events:auto;animation:none!important}
+#label .resize-handle[data-resize="nw"]{left:-5px;top:-5px;cursor:nwse-resize}#label .resize-handle[data-resize="n"]{left:calc(50% - 5px);top:-5px;cursor:ns-resize}#label .resize-handle[data-resize="ne"]{right:-5px;top:-5px;cursor:nesw-resize}#label .resize-handle[data-resize="e"]{right:-5px;top:calc(50% - 5px);cursor:ew-resize}#label .resize-handle[data-resize="se"]{right:-5px;bottom:-5px;cursor:nwse-resize}#label .resize-handle[data-resize="s"]{left:calc(50% - 5px);bottom:-5px;cursor:ns-resize}#label .resize-handle[data-resize="sw"]{left:-5px;bottom:-5px;cursor:nesw-resize}#label .resize-handle[data-resize="w"]{left:-5px;top:calc(50% - 5px);cursor:ew-resize}
+#label .item.barcode svg{display:block;width:100%;height:100%;overflow:visible}
+#objectDrawer,#moduleDrawer,#settingsDrawer{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(15,15,15,.78))!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(38px) saturate(185%)!important;-webkit-backdrop-filter:blur(38px) saturate(185%)!important}
+#tab-align .toolrow.align button,#tab-align .toolrow:not(.align) button,#editor input,#editor select{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.15)!important;backdrop-filter:blur(18px)}
+#editor .field{min-width:calc(50% - 8px)!important}
+#editor input,#editor select{min-height:40px;padding:8px 10px}
+.nudge-panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);backdrop-filter:blur(20px)}
+@media(max-width:390px){.xe-brand{font-size:11px}.xe-logo{width:30px;height:30px}}
+
 </style>
 </head>
 <body>
@@ -126,10 +351,10 @@ body:not(.workspace-active) #actionBar{display:none!important}
  <div class="home-shell">
   <div class="home-top">
    <div class="brand-mark">
-    <div class="brand-icon">⌗</div>
+    <div class="brand-icon"><svg viewBox="0 0 42 42" width="34" height="34" aria-label="XE logo"><rect x="2" y="2" width="38" height="38" rx="12" fill="#fff"/><path d="M11 12h20v4H17v4h12v4H17v4h14v4H11z" fill="#111"/></svg></div>
     <div><div class="brand-name">XE LABEL STUDIO</div><div class="brand-sub">PRECISION LABEL DESIGN</div></div>
    </div>
-   <div class="home-version">WEB EDITION · 01</div>
+   <div class="home-version">WEB EDITION · V11</div>
   </div>
   <div class="hero-copy">
    <div class="hero-eyebrow">Design · Customize · Print</div>
@@ -149,7 +374,7 @@ body:not(.workspace-active) #actionBar{display:none!important}
     <div class="feature-row">
      <div class="feature-mini"><strong>Barcode</strong><span>Code 128 & more</span></div>
      <div class="feature-mini"><strong>Serials</strong><span>Sequential batches</span></div>
-     <div class="feature-mini"><strong>Print</strong><span>Bluetooth / system</span></div>
+     <div class="feature-mini"><strong>Print</strong><span>Direct Bluetooth</span></div>
     </div>
    </section>
    <section class="glass-card">
@@ -164,13 +389,13 @@ body:not(.workspace-active) #actionBar{display:none!important}
     </div>
    </section>
   </div>
-  <div class="home-footer">XE LABEL STUDIO &nbsp;·&nbsp; BLACK / WHITE LIQUID GLASS INTERFACE</div>
+  <div class="home-footer">XE LABEL STUDIO &nbsp;·&nbsp; PRECISION LABEL DESIGN</div>
  </div>
 </div>
 
 <header>
  <button id="backButton" aria-label="Back">‹</button>
- <div class="head-title"><span id="topLabelName">New label</span><small>12×50mm</small></div>
+ <div class="head-title"><span class="xe-brand"><svg class="xe-logo" viewBox="0 0 42 42" aria-hidden="true"><defs><linearGradient id="xeG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8d8d8d"/></linearGradient></defs><rect x="2" y="2" width="38" height="38" rx="12" fill="url(#xeG)"/><path d="M11 12h20v4H17v4h12v4H17v4h14v4H11z" fill="#101010"/><path d="M24 12h7v4h-7z" fill="#fff" opacity=".8"/></svg><span><b>XE</b> LABEL STUDIO<small id="topLabelName">New label · 12×50mm</small></span></span></div>
  <button class="zoom" id="zoomButton" title="Zoom">1.0×</button>
  <button id="rotateView" aria-label="Rotate view">↻</button>
  <button id="settingsButton" aria-label="Settings">⚙</button>
@@ -181,14 +406,29 @@ body:not(.workspace-active) #actionBar{display:none!important}
  <div class="toolgrid">
   <button id="addText"><span>Ｔ</span>Text</button><button id="addIcon"><span>✦</span>Icon</button><button id="addBarcode"><span>▥</span>Barcode</button><button id="addQr"><span>▦</span>QR Code</button>
   <button id="addPicture"><span>▧</span>Picture</button><button id="scanCode"><span>▣</span>Scan</button><button id="addDate"><span>▦</span>Date</button><button id="addLine"><span>―</span>Line</button>
-  <button id="addShape"><span>◩</span>Shape</button><button id="addSerial"><span>№</span>Serial Number</button><button id="excelImport"><span>▤</span>Excel Import</button><button id="addImageFromUrl"><span>＋</span>Image URL</button>
+  <button id="addShape"><span>◩</span>Shape</button><button id="addSerial"><span>№</span>Serial Number</button><button id="excelImport"><span>▤</span>Excel Import</button><button id="addImageFromUrl"><span>＋</span>Image URL</button><button id="openMaterial"><span>✿</span>Material Library</button>
  </div>
  <input id="pictureFile" type="file" accept="image/*" hidden><input id="excelFile" type="file" accept=".xlsx,.xls,.csv" hidden>
  <div class="canvas-wrap" style="margin-top:12px"><div id="label"></div></div>
  <p class="status">HT20pro template · 50 × 12 mm · Drag to position. Select an object to edit it.</p>
- <div class="tabs"><button class="active" data-tab="align">Align</button><button data-tab="content">Content / Coding</button><button data-tab="style">Style</button></div>
+ <div class="tabs"><button data-tab="align">Align</button><button data-tab="content">Content / Coding</button><button class="active" data-tab="style">Style</button></div>
  <div id="tab-align">
-  <div class="toolrow align"><button class="secondary" data-align="left">Left</button><button class="secondary" data-align="cx">Centre X</button><button class="secondary" data-align="right">Right</button><button class="secondary" data-align="top">Top</button><button class="secondary" data-align="cy">Centre Y</button><button class="secondary" data-align="bottom">Bottom</button></div>
+  <div class="toolrow align">
+  <button class="secondary" data-align="left" title="Align left">⇤</button><button class="secondary" data-align="cx" title="Centre horizontally">↔</button><button class="secondary" data-align="right" title="Align right">⇥</button>
+  <button class="secondary" data-align="top" title="Align top">⇡</button><button class="secondary" data-align="cy" title="Centre vertically">↕</button><button class="secondary" data-align="bottom" title="Align bottom">⇣</button>
+ </div>
+  <div class="nudge-panel" aria-label="Fine movement controls">
+   <div class="nudge-head"><span>Fine move</span><label for="nudgeStep">Step</label><select id="nudgeStep"><option value="0.1" selected>0.1 mm</option><option value="0.25">0.25 mm</option><option value="0.5">0.5 mm</option><option value="1">1 mm</option></select></div>
+   <div class="nudge-pad">
+    <button type="button" data-nudge="up" aria-label="Move up" title="Move up">↑</button>
+    <button type="button" data-nudge="left" aria-label="Move left" title="Move left">←</button>
+    <span class="nudge-dot">·</span>
+    <button type="button" data-nudge="right" aria-label="Move right" title="Move right">→</button>
+    <button type="button" data-nudge="down" aria-label="Move down" title="Move down">↓</button>
+   </div>
+   <p class="nudge-note">Tap an arrow to move freely. Objects can extend beyond the label; only the printable label area is printed.</p>
+  </div>
+  <div class="status" style="margin:4px 0 8px">Select an object to drag, resize from any handle, or set exact dimensions below.</div>
   <div class="toolrow" style="margin-top:7px"><button class="secondary" id="centerPage">Center</button><button class="secondary" id="autoFit">Auto fit barcode</button><button class="secondary" id="lockObject">Unlock / Lock</button><button class="secondary" id="copyObject">Copy</button><button class="secondary" id="rotateObject">Rotate 90°</button><button class="secondary" id="undo">Undo</button><button class="secondary" id="redo">Redo</button><button class="secondary" id="revert">Revert</button><button class="danger" id="delete">Delete</button></div>
  </div>
  <div id="tab-content" hidden><p class="status">Edit text, barcode data, QR contents and serial coding in the selected-object properties below.</p></div>
@@ -196,8 +436,8 @@ body:not(.workspace-active) #actionBar{display:none!important}
  <h3>Selected item</h3><div id="editor" class="row"><span class="status">Select an item.</span></div>
 </section>
 <aside class="panel">
- <h2>Printer connection</h2>
- <div class="row"><button id="connect">Connect WP9529</button><button class="secondary" id="disconnect" disabled>Disconnect</button><button class="secondary" id="browserPrint">System / Cloud Print</button></div>
+ <h2>Bluetooth printer</h2><p class="status">Direct WP9529 Bluetooth connection. The Print button sends the label to this printer; it does not open Android Wi-Fi or system printing.</p>
+ <div class="row"><button id="connect">Connect Bluetooth printer</button><button class="secondary" id="disconnect" disabled>Disconnect</button></div>
  <p class="status" id="connection">Not connected. Use Android Chrome over HTTPS (or localhost). Close iLabel before connecting.</p>
  <div class="row"><span class="pill" id="deviceName">No printer</span><span class="pill" id="printerStatus">Status unknown</span></div>
  <h3>Label settings</h3>
@@ -221,10 +461,15 @@ body:not(.workspace-active) #actionBar{display:none!important}
   <div class="field"><label>Media</label><select id="media"><option value="gap">Die-cut / Gap</option><option value="continuous">Continuous</option></select></div>
  </div>
  <div class="row" style="margin-top:8px">
-  <div class="field"><label>Density</label><select id="density"><option value="24">Low</option><option value="32" selected>Medium</option><option value="39">High</option></select></div>
+  <div class="field" style="grid-column:1/-1"><label>Print density: <strong id="densityLabel">Medium</strong></label><input id="densitySlider" type="range" min="0" max="2" step="1" value="1" style="width:100%;accent-color:#f59e0b"><div class="row" style="justify-content:space-between"><small>Light</small><small>Medium</small><small>Strong</small></div><select id="density" hidden aria-hidden="true"><option value="24">Light</option><option value="32" selected>Medium</option><option value="39">Strong</option></select></div>
   <div class="field"><label>Copies per serial</label><input id="copies" type="number" min="1" max="20" value="1"></div>
  </div>
- <h3>Sequential barcode printing</h3>
+ <div class="row" style="margin-top:8px">
+  <div class="field"><label>Print transfer speed</label><select id="printSpeed"><option value="normal">Normal</option><option value="fast" selected>Fast transfer</option></select><small class="status">Fast uses adaptive BLE packet batching; printer firmware still controls mechanical speed.</small></div>
+  <div class="field"><label>Pre-print check</label><select id="prePrintCheck"><option value="on" selected>On</option><option value="off">Off</option></select></div>
+ </div>
+ <p class="status">Fast transfer batches data according to the Bluetooth MTU and uses short buffer-safe pauses. Mechanical print speed remains controlled by printer firmware.</p>
+ <h3>Barcode print quality</h3><p class="status">Code 128 uses 2-dot bars, a white quiet zone and sharp 1-bit raster output. The barcode is checked for fit before the print job is sent. Scanability must still be confirmed on a physical sample.</p><h3>Sequential barcode printing</h3>
  <div class="field"><label>Prefix</label><input id="prefix" value="HT2P249268"></div>
  <div class="row" style="margin-top:8px">
   <div class="field"><label>Start number</label><input id="start" inputmode="numeric" value="450"></div>
@@ -233,7 +478,7 @@ body:not(.workspace-active) #actionBar{display:none!important}
  <div class="field" style="margin-top:8px"><label>Number of serial labels</label><input id="count" type="number" min="1" max="500" value="5"></div>
  <div class="row" style="margin-top:9px"><button class="secondary" id="previewBatch">Preview batch</button><button id="printBatch" disabled>Bluetooth batch</button></div>
  <div class="row" style="margin-top:8px"><button class="secondary" id="saveDesign">Save design</button><button class="secondary" id="loadDesign">Open saved</button><button class="secondary" id="exportDesign">Export design</button></div>
- <div class="row" style="margin-top:8px"><button class="secondary" id="verifyScan">Scan test image</button><span class="status" id="scanResult">Barcode scan verification ready</span></div>
+ <div class="row" style="margin-top:8px"><button class="secondary" id="verifyScan">Scan test image</button><span class="status" id="scanResult">Upload a camera photo of a test print to verify the barcode.</span></div>
  <div class="preview" id="batchPreview" style="margin-top:8px"></div>
  <h3>Printer tools</h3>
  <div class="row"><button class="secondary" id="refreshStatus" disabled>Read status</button><button class="secondary" id="feed" disabled>Feed / re-align</button></div>
@@ -254,13 +499,18 @@ body:not(.workspace-active) #actionBar{display:none!important}
  <button id="editSelected"><span class="sym">☷</span>Edit</button>
 </div>
 <div id="moduleDrawer"></div>
+<div id="materialLibrary" class="material-library" hidden>
+ <div class="material-head"><strong>Material Library</strong><button id="closeMaterial">Close ×</button></div>
+ <div class="material-cats"><button data-matcat="symbols" class="active">Symbols</button><button data-matcat="letters">Letters</button><button data-matcat="shapes">Shapes</button><button data-matcat="labels">Label marks</button></div>
+ <div id="materialItems" class="material-items"></div>
+</div>
 <div id="objectDrawer"></div>
 <div id="settingsDrawer"><button id="closeSettings">Close ×</button><div id="settingsContent"></div></div>
 <div id="actionBar">
  <button id="saveDock"><span class="sym">▣</span>Save</button>
- <button id="printDock"><span class="sym">▤</span>Print</button>
+ <button id="printDock"><span class="sym">▤</span>Bluetooth Print</button>
 </div>
-<footer>Prints directly over BLE from a supported browser. Use System / Cloud Print for printers exposed by your device, or Bluetooth batch for a compatible WP9529.</footer>
+<footer>Direct Bluetooth raster transfer to the connected WP9529. Mechanical print speed depends on the printer firmware; transfer pacing is adjustable.</footer>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -295,32 +545,152 @@ function saveHistory(){let s=snapshot();if(!undoStack.length||undoStack[undoStac
 function restoreSnapshot(s){objects=JSON.parse(s);selected=objects.length?objects[objects.length-1].id:null;render();renderEditor()}
 function undo(){if(undoStack.length<2)return;redoStack.push(undoStack.pop());restoreSnapshot(undoStack[undoStack.length-1])}
 function redo(){if(!redoStack.length)return;let s=redoStack.pop();undoStack.push(s);restoreSnapshot(s)}
-function add(type,extra={}){saveHistory();let o={type,x:2,y:1,w:type==='barcode'?42:type==='qr'?9:type==='shape'?8:20,h:type==='barcode'?9:type==='qr'?9:type==='shape'?8:4,text:type==='text'?'Sample text':type==='date'?new Date().toISOString().slice(0,10):'HT2P249268450',font:2.2,bold:false,align:'left',rotation:0,locked:false,color:'#111111',...extra,id:idCounter++};if(type==='line'){o.w=46;o.h=.25}if(type==='icon'){o.text='★';o.w=5;o.h=5}if(type==='serial'){o.text='${SERIAL}';o.w=28;o.h=4}if(type==='shape'){o.shape='rect'}objects.push(o);select(o.id);render()}
+function add(type,extra={}){saveHistory();let o={type,x:2,y:1,w:type==='barcode'?49.5:type==='qr'?10:type==='shape'?8:20,h:type==='barcode'?10.8:type==='qr'?10:type==='shape'?8:4,text:type==='text'?'Sample text':type==='date'?new Date().toISOString().slice(0,10):'HT2P249268450',font:2.2,bold:false,align:'left',rotation:0,locked:false,color:'#111111',fontFamily:'Arial',letterSpacing:0,underline:false,...extra,id:idCounter++};if(type==='barcode'){o.x=.25;o.y=.6;o.barWidth=2;o.showValue=true;o.format='CODE128';o.textPosition='bottom'}if(type==='line'){o.w=46;o.h=.25}if(type==='icon'){o.text='★';o.w=5;o.h=5}if(type==='serial'){o.text='${SERIAL}';o.w=28;o.h=4}if(type==='shape'){o.shape='rect'}objects.push(o);select(o.id);render()}
 function select(id){selected=id;render();renderEditor()}
 function displayValue(o,serial){if(o.type==='serial')return serial||o.text.replace('${SERIAL}',$('prefix').value+String($('start').value).padStart(Number($('digits').value), '0'));if(o.type==='date')return o.text||new Date().toISOString().slice(0,10);return o.text}
-function render(){let root=$('label');root.innerHTML='';let d=dims();root.style.aspectRatio=d.length+'/12';$('labelBadge').textContent='12 × '+d.length+' mm';if(d.length===50&&templateEnabled)root.append(templatePreviewNode());
- for(let o of objects){let el=document.createElement('div');el.className='item '+o.type+(o.id===selected?' sel':'')+(o.locked?' locked':'');el.style.left=(o.x/d.length*100)+'%';el.style.top=(o.y/12*100)+'%';el.style.width=(o.w/d.length*100)+'%';el.style.height=(o.h/12*100)+'%';el.style.transform=`rotate(${o.rotation||0}deg)`;el.style.transformOrigin='center';el.style.color=o.color||'#111';el.style.fontWeight=o.bold?'bold':'normal';el.style.fontSize=`${Math.max(7,o.font*MM*96/96)}px`;el.style.textAlign=o.align||'left';
- if(['text','serial','date','icon'].includes(o.type)){el.textContent=displayValue(o);if(o.type==='icon')el.style.fontSize=Math.max(14,o.font*10)+'px'}
- if(o.type==='line'){el.style.background=o.color||'#111'}
- if(o.type==='shape'){el.style.border=(o.fill?'0':'1.2px solid '+(o.color||'#111'));el.style.background=o.fill?(o.color||'#111'):'transparent';el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='round'?'5px':'0'}
- if(o.type==='image'&&o.src){let im=document.createElement('img');im.src=o.src;im.style.width='100%';im.style.height='100%';im.style.objectFit='contain';el.append(im)}
- if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.append(svg);try{JsBarcode(svg,displayValue(o),{format:o.format||'CODE128',displayValue:o.showValue!==false,fontSize:Math.max(8,o.font*4),margin:8,height:Math.max(10,o.h*MM*.65),width:o.barWidth||1})}catch(e){el.textContent='Invalid barcode'}}
- if(o.type==='qr'&&window.QRCode)new QRCode(el,{text:o.text,width:100,height:100,correctLevel:QRCode.CorrectLevel.M});
- el.addEventListener('pointerdown',e=>{if(e.target.dataset.resize) return;e.preventDefault();e.stopPropagation();select(o.id);if(o.locked)return;saveHistory();let sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,rect=root.getBoundingClientRect();const move=ev=>{let nx=ox+(ev.clientX-sx)/rect.width*d.length,ny=oy+(ev.clientY-sy)/rect.height*12;o.x=Math.max(0,Math.min(d.length-o.w,nx));o.y=Math.max(0,Math.min(12-o.h,ny));render()};const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true})});
- if(o.id===selected&&!o.locked){let h=document.createElement('span');h.dataset.resize='se';h.style.cssText='position:absolute;width:13px;height:13px;right:-2px;bottom:-2px;background:#111;border:2px solid #fff;border-radius:2px;z-index:4;cursor:nwse-resize;touch-action:none';h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();saveHistory();let sx=e.clientX,sy=e.clientY,ow=o.w,oh=o.h,rect=root.getBoundingClientRect();const move=ev=>{o.w=Math.max(.5,Math.min(d.length-o.x,ow+(ev.clientX-sx)/rect.width*d.length));o.h=Math.max(.5,Math.min(12-o.y,oh+(ev.clientY-sy)/rect.height*12));render()};const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true})});el.append(h)}
- el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});root.append(el)}
+let activePointerDrag=null;
+function render(){
+ let root=$('label');root.innerHTML='';
+ let d=dims();root.style.aspectRatio=d.length+'/12';
+ $('labelBadge').textContent='12 × '+d.length+' mm';
+ if(d.length===50&&templateEnabled)root.append(templatePreviewNode());
+ for(let o of objects){
+  let el=document.createElement('div');
+  el.className='item '+o.type+(o.id===selected?' sel':'')+(o.locked?' locked':'');
+  el.dataset.objectId=String(o.id);
+  el.style.position='absolute';
+  el.style.left=(o.x/d.length*100)+'%';
+  el.style.top=(o.y/12*100)+'%';
+  el.style.width=(o.w/d.length*100)+'%';
+  el.style.height=(o.h/12*100)+'%';
+  el.style.transform=`rotate(${o.rotation||0}deg)`;
+  el.style.transformOrigin='center';
+  el.style.color=o.color||'#111';
+  el.style.fontWeight=o.bold?'bold':'normal';
+  el.style.fontSize=`${Math.max(7,o.font*MM)}px`;
+  el.style.textAlign=o.align||'left';
+  el.style.boxSizing='border-box';
+  if(['text','serial','date','icon'].includes(o.type)){
+   el.textContent=displayValue(o);
+   el.style.fontFamily=o.fontFamily||'Arial';
+   el.style.letterSpacing=((Number(o.letterSpacing)||0)*MM)+'px';
+   el.style.textDecoration=o.underline?'underline':'none';
+   if(o.type==='icon')el.style.fontSize=Math.max(14,o.font*10)+'px';
+  }
+  if(o.type==='line')el.style.background=o.color||'#111';
+  if(o.type==='shape'){
+   el.style.border=(o.fill?'0':'1.2px solid '+(o.color||'#111'));
+   el.style.background=o.fill?(o.color||'#111'):'transparent';
+   el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='round'?'5px':'0';
+  }
+  if(o.type==='image'&&o.src){
+   let im=document.createElement('img');im.src=o.src;
+   im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';
+   im.style.pointerEvents='none';el.append(im);
+  }
+  if(o.type==='barcode'){
+   let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.append(svg);
+   try{JsBarcode(svg,displayValue(o),{format:o.format||'CODE128',displayValue:o.showValue!==false&&(o.textPosition||'bottom')!=='none',textPosition:o.textPosition||'bottom',fontSize:Math.max(8,o.font*4),margin:10,height:Math.max(10,o.h*MM*.65),width:Math.max(1.5,Number(o.barWidth)||2)});svg.style.width='100%';svg.style.height='100%';svg.style.display='block';svg.style.border='0';svg.setAttribute('preserveAspectRatio','xMidYMid meet')}
+   catch(e){el.textContent='Invalid barcode'}
+  }
+  if(o.type==='qr'&&window.QRCode)new QRCode(el,{text:o.text,width:100,height:100,correctLevel:QRCode.CorrectLevel.M});
+  if(o.id===selected&&!o.locked){
+   for(const dir of ['nw','n','ne','e','se','s','sw','w']){let h=document.createElement('span');h.className='resize-handle';h.dataset.resize=dir;h.setAttribute('aria-label','Resize '+dir);el.append(h)}
+  }
+  root.append(el);
+ }
 }
+function openObjectEditor(id){
+ const o=objects.find(x=>x.id===id);if(!o)return;
+ selected=id;
+ const targetTab=(['text','serial','date','barcode','qr','icon'].includes(o.type))?'content':'style';
+ const tabButton=document.querySelector('[data-tab="'+targetTab+'"]');
+ if(tabButton)tabButton.click();
+ rootSelection();renderEditor();
+ requestAnimationFrame(()=>{
+  const editor=$('editor');if(!editor)return;
+  const first=editor.querySelector('input:not([type=checkbox]),select,textarea');
+  if(first){first.focus();if(first.select&&first.tagName==='INPUT')first.select()}
+  editor.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+}
+function rootSelection(){const root=$('label');if(root)root.querySelectorAll('.item').forEach(n=>n.classList.toggle('sel',Number(n.dataset.objectId)===selected))}
+function bindCanvasPointerEvents(){
+ const root=$('label');if(root.dataset.pointerBound==='1')return;root.dataset.pointerBound='1';
+ root.style.touchAction='none';root.style.webkitUserSelect='none';
+ let lastTap={id:null,time:0};
+ root.addEventListener('pointerdown',e=>{
+  const item=e.target.closest('.item');if(!item||!root.contains(item))return;
+  e.preventDefault();e.stopPropagation();
+  const id=Number(item.dataset.objectId),o=objects.find(x=>x.id===id);if(!o)return;
+  selected=id;rootSelection();renderEditor();
+  const resizeEl=e.target.closest('[data-resize]'),resize=!!resizeEl;
+  if(o.locked||e.button===2){activePointerDrag=null;return}
+  saveHistory();const rect=root.getBoundingClientRect();
+  activePointerDrag={pointerId:e.pointerId,id,resize,resizeDir:resizeEl?.dataset.resize||'se',startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,startXmm:o.x,startYmm:o.y,startW:o.w,startH:o.h,pxPerMmX:rect.width/dims().length,pxPerMmY:rect.height/12};
+  try{root.setPointerCapture(e.pointerId)}catch(_){try{item.setPointerCapture(e.pointerId)}catch(__){}}
+ },{passive:false});
+ root.addEventListener('pointermove',e=>{
+  const st=activePointerDrag;if(!st||st.pointerId!==e.pointerId)return;e.preventDefault();
+  const o=objects.find(x=>x.id===st.id);if(!o)return;
+  const dx=(e.clientX-st.startX)/st.pxPerMmX,dy=(e.clientY-st.startY)/st.pxPerMmY;
+  if(Math.abs(e.clientX-st.startX)+Math.abs(e.clientY-st.startY)>3)st.moved=true;
+  if(st.resize){
+   const dir=st.resizeDir,min=.4;let left=st.startXmm,top=st.startYmm,right=st.startXmm+st.startW,bottom=st.startYmm+st.startH;
+   if(dir.includes('w'))left=Math.min(right-min,st.startXmm+dx);if(dir.includes('e'))right=Math.max(left+min,st.startXmm+st.startW+dx);
+   if(dir.includes('n'))top=Math.min(bottom-min,st.startYmm+dy);if(dir.includes('s'))bottom=Math.max(top+min,st.startYmm+st.startH+dy);
+   o.x=left;o.y=top;o.w=right-left;o.h=bottom-top;
+  }else{o.x=st.startXmm+dx;o.y=st.startYmm+dy;}
+  const el=root.querySelector('.item[data-object-id="'+st.id+'"]');if(el){el.style.left=(o.x/dims().length*100)+'%';el.style.top=(o.y/12*100)+'%';el.style.width=(o.w/dims().length*100)+'%';el.style.height=(o.h/12*100)+'%';}
+ },{passive:false});
+ const finish=e=>{
+  const st=activePointerDrag;if(!st||st.pointerId!==e.pointerId)return;activePointerDrag=null;
+  try{if(root.hasPointerCapture(e.pointerId))root.releasePointerCapture(e.pointerId)}catch(_){ }
+  renderEditor();
+  if(!st.moved){const now=Date.now();if(lastTap.id===st.id&&now-lastTap.time<420){lastTap={id:null,time:0};openObjectEditor(st.id)}else{lastTap={id:st.id,time:now};}}
+ };
+ root.addEventListener('pointerup',finish);root.addEventListener('pointercancel',finish);root.addEventListener('lostpointercapture',finish);
+ // Keep desktop double-click support as a fallback; mobile double-tap is handled above.
+ root.addEventListener('dblclick',e=>{const item=e.target.closest('.item');if(!item||!root.contains(item))return;e.preventDefault();e.stopPropagation();openObjectEditor(Number(item.dataset.objectId));});
+}
+
 function field(host,label,key,type='text',opts={}){let box=document.createElement('div');box.className='field';box.style.minWidth='105px';let l=document.createElement('label');l.textContent=label;let inp=document.createElement(type==='select'?'select':'input');if(type!=='select')inp.type=type;else (opts.options||[]).forEach(v=>{let op=document.createElement('option');op.value=v[0];op.textContent=v[1];inp.append(op)});inp.value=objects.find(x=>x.id===selected)?.[key]??'';if(opts.step)inp.step=opts.step;if(opts.min!==undefined)inp.min=opts.min;if(opts.max!==undefined)inp.max=opts.max;inp.addEventListener('change',()=>{let o=objects.find(x=>x.id===selected);if(!o)return;saveHistory();o[key]=type==='number'?Number(inp.value):inp.value;render()});box.append(l,inp);host.append(box)}
-function renderEditor(){let host=$('editor'),o=objects.find(x=>x.id===selected);host.innerHTML='';if(!o){host.innerHTML='<span class="status">Select an item.</span>';return}
- if(['text','barcode','qr','serial','date','icon'].includes(o.type))field(host,o.type==='barcode'?'Barcode data':'Content','text','text');
- field(host,'X mm','x','number',{step:'.1'});field(host,'Y mm','y','number',{step:'.1'});field(host,'Width mm','w','number',{step:'.1',min:'.1'});field(host,'Height mm','h','number',{step:'.1',min:'.1'});
- field(host,'Font size','font','number',{step:'.1',min:'.5'});
- field(host,'Text align','align','select',{options:[['left','Left'],['center','Center'],['right','Right']]});
- field(host,'Color','color','text');
- if(o.type==='barcode')field(host,'Barcode format','format','select',{options:[['CODE128','Code 128'],['EAN13','EAN-13'],['CODE39','Code 39'],['ITF','ITF']]});
- if(o.type==='shape')field(host,'Shape','shape','select',{options:[['rect','Rectangle'],['round','Rounded'],['circle','Circle']]});
- let bold=document.createElement('label');bold.style.display='flex';bold.style.alignItems='center';bold.style.gap='6px';let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!o.bold;cb.onchange=()=>{saveHistory();o.bold=cb.checked;render()};bold.append(cb,document.createTextNode('Bold'));host.append(bold);
- let lock=document.createElement('label');lock.style.display='flex';lock.style.alignItems='center';lock.style.gap='6px';let lc=document.createElement('input');lc.type='checkbox';lc.checked=!!o.locked;lc.onchange=()=>{saveHistory();o.locked=lc.checked;render()};lock.append(lc,document.createTextNode('Lock object'));host.append(lock);
+function renderEditor(){
+ let host=$('editor'),o=objects.find(x=>x.id===selected);host.innerHTML='';
+ if(!o){host.innerHTML='<span class="status">Tap an object to select it. Double-tap to edit its content or style; drag to move it.</span>';return}
+ const active=document.querySelector('[data-tab].active')?.dataset.tab||'align';
+ const addField=(label,key,type='text',opts={})=>field(host,label,key,type,opts);
+ if(active==='content'){
+  if(['text','barcode','qr','serial','date','icon'].includes(o.type))addField(o.type==='barcode'?'Barcode data':'Content','text','text');
+  if(o.type==='barcode'){addField('Encoding type','format','select',{options:[['CODE128','Code 128'],['EAN13','EAN-13'],['CODE39','Code 39'],['ITF','ITF']]});addField('Value position','textPosition','select',{options:[['bottom','Below bars'],['top','Above bars'],['none','Hidden']]});}
+  if(o.type==='serial'){addField('Serial prefix','serialPrefix','text');addField('Serial digits','serialDigits','number',{min:'1',max:'12'});}
+  if(o.type==='date')addField('Date format','dateFormat','select',{options:[['yyyy-mm-dd','YYYY-MM-DD'],['dd-mm-yyyy','DD-MM-YYYY'],['dd/mm/yyyy','DD/MM/YYYY']]});
+  if(o.type==='qr')addField('QR error correction','qrLevel','select',{options:[['L','Low'],['M','Medium'],['Q','Quartile'],['H','High']]});
+  if(o.type==='image')addField('Image fit','fit','select',{options:[['contain','Contain'],['cover','Cover']]});
+ }else if(active==='style'){
+  addField('Font size (mm)','font','number',{step:'.1',min:'.5',max:'12'});
+  if(['text','serial','date','icon'].includes(o.type)){
+   addField('Font family','fontFamily','select',{options:[['Arial','Arial'],['Georgia','Georgia'],['Verdana','Verdana'],['Courier New','Monospace'],['serif','Serif'],['sans-serif','Sans serif']]});
+   addField('Text alignment','align','select',{options:[['left','Left'],['center','Centre'],['right','Right']]});
+   addField('Letter spacing (mm)','letterSpacing','number',{step:'.1',min:'0',max:'2'});
+   let under=document.createElement('label'),uc=document.createElement('input');uc.type='checkbox';uc.checked=!!o.underline;uc.onchange=()=>{saveHistory();o.underline=uc.checked;render()};under.append(uc,document.createTextNode(' Underline'));host.append(under);
+  }else addField('Object alignment','align','select',{options:[['left','Left'],['center','Centre'],['right','Right']]});
+  addField('Text colour','color','text');
+  if(o.type==='barcode'){
+   let wrap=document.createElement('div');wrap.className='field';let lab=document.createElement('label');lab.textContent='Barcode bar width (pt)';let range=document.createElement('input');range.type='range';range.min='5';range.max='15';range.step='5';range.value=String(Math.max(5,Math.min(15,Math.round((Number(o.barWidth)||2)*5))));range.style.width='100%';range.style.accentColor='#f59e0b';let out=document.createElement('small');out.className='status';out.textContent=range.value+' pt';range.oninput=()=>{o.barWidth=Number(range.value)/5;out.textContent=range.value+' pt';render()};range.onchange=()=>{saveHistory();renderEditor()};wrap.append(lab,range,out);host.append(wrap);
+   addField('Bar width (dots)','barWidth','number',{step:'.1',min:'.5',max:'4'});addField('Barcode text size','font','number',{step:'.1',min:'.5',max:'5'});
+  }
+  if(o.type==='shape')addField('Shape','shape','select',{options:[['rect','Rectangle'],['round','Rounded'],['circle','Circle']]});
+  if(o.type==='shape'){let fill=document.createElement('label');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!o.fill;cb.onchange=()=>{saveHistory();o.fill=cb.checked;render()};fill.append(cb,document.createTextNode(' Filled shape'));host.append(fill)}
+  let bold=document.createElement('label');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!o.bold;cb.onchange=()=>{saveHistory();o.bold=cb.checked;render()};bold.append(cb,document.createTextNode(' Bold'));host.append(bold);
+  if(o.type==='barcode'){let show=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=o.showValue!==false;c.onchange=()=>{saveHistory();o.showValue=c.checked;render()};show.append(c,document.createTextNode(' Show human-readable value'));host.append(show)}
+ }else{
+  addField('X position (mm)','x','number',{step:'.1',min:'0'});
+  addField('Y position (mm)','y','number',{step:'.1',min:'0'});
+  addField(o.type==='barcode'?'Barcode width (mm)':'Width (mm)','w','number',{step:'.1',min:'.2',max:String(dims().length)});
+  addField(o.type==='barcode'?'Barcode height (mm)':'Height (mm)','h','number',{step:'.1',min:'.2',max:'12'});
+  let lock=document.createElement('label');let lc=document.createElement('input');lc.type='checkbox';lc.checked=!!o.locked;lc.onchange=()=>{saveHistory();o.locked=lc.checked;render()};lock.append(lc,document.createTextNode(' Lock object'));host.append(lock);
+ }
 }
 $('label').addEventListener('click',()=>select(null));
 $('addText').onclick=()=>add('text');$('addBarcode').onclick=()=>add('barcode');$('addQr').onclick=()=>add('qr');$('addLine').onclick=()=>add('line');
@@ -328,20 +698,49 @@ $('addIcon').onclick=()=>add('icon',{text:'★'});$('addDate').onclick=()=>add('
 $('addPicture').onclick=()=>$('pictureFile').click();
 $('pictureFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>add('image',{src:rd.result,w:12,h:8});rd.readAsDataURL(f);e.target.value=''};
 $('addImageFromUrl').onclick=()=>{let u=prompt('Image URL (must be publicly accessible):');if(u)add('image',{src:u,w:12,h:8})};
+['addText','addIcon','addBarcode','addQr','addPicture','scanCode','addDate','addLine','addShape','addSerial','excelImport','addImageFromUrl'].forEach(id=>{let el=$(id);if(el)el.addEventListener('click',()=>{$('moduleDrawer').classList.remove('open');$('objectDrawer').style.display='block';$('objectDrawer').classList.add('active')})});
+
 $('scanCode').onclick=async()=>{if(!('BarcodeDetector'in window)){alert('Barcode scanning is not supported in this browser. You can type or paste the barcode value instead.');return}try{let input=document.createElement('input');input.type='file';input.accept='image/*';input.capture='environment';input.onchange=async()=>{let f=input.files[0];if(!f)return;let bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:['code_128','ean_13','qr_code','code_39']});let codes=await det.detect(bmp);if(!codes.length)alert('No barcode found');else{let o=objects.find(x=>x.id===selected);if(o){saveHistory();o.text=codes[0].rawValue;render();renderEditor()}else add('text',{text:codes[0].rawValue})}};input.click()}catch(e){alert(e.message)}};
 $('excelImport').onclick=()=>$('excelFile').click();
 $('excelFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let rows;if(f.name.toLowerCase().endsWith('.csv')){let txt=await f.text();rows=txt.split(/\r?\n/).filter(Boolean).map(x=>x.split(',').map(v=>v.replace(/^"|"$/g,'')))}else{if(!window.XLSX)throw Error('Spreadsheet library could not load');let wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1})}excelRows=rows;let hdr=rows[0]||[];let col=prompt('Imported '+Math.max(0,rows.length-1)+' rows. Enter barcode/serial column number (1-'+hdr.length+').', '1');let idx=Math.max(0,Number(col)-1);if(col){let vals=rows.slice(1).map(r=>r[idx]).filter(v=>v!==undefined&&v!=='');if(vals.length){$('prefix').value='';$('start').value='0';$('count').value=vals.length;let bc=objects.find(o=>o.type==='barcode');if(!bc)add('barcode');bc=objects.find(o=>o.type==='barcode');bc.text=String(vals[0]);bc.useImported=true;bc.importedValues=vals.map(String);render();renderEditor();batchPreview();log('Imported '+vals.length+' spreadsheet values')}}}catch(err){alert('Import failed: '+err.message)}e.target.value=''};
 $('delete').onclick=()=>{if(!selected)return;saveHistory();objects=objects.filter(o=>o.id!==selected);selected=null;render();renderEditor()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['align','content','style'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.tab)});
-$('centerPage').onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o)return;saveHistory();o.x=(dims().length-o.w)/2;o.y=(12-o.h)/2;render()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['align','content','style'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab==='align')editorPanel.remove();else $('tab-'+b.dataset.tab).append(editorPanel);renderEditor()});
+$('centerPage').onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o)return alert('Select an object first');if(o.locked)return alert('Unlock this object before moving it');saveHistory();o.x=(dims().length-o.w)/2;o.y=(12-o.h)/2;render();renderEditor()};
 $('lockObject').onclick=()=>{let o=objects.find(x=>x.id===selected);if(o){saveHistory();o.locked=!o.locked;render();renderEditor()}};
-$('copyObject').onclick=()=>{let o=objects.find(x=>x.id===selected);if(o)add(o.type,{...o,id:undefined,x:o.x+1,y:o.y+0.5,locked:false})};
-$('rotateObject').onclick=()=>{let o=objects.find(x=>x.id===selected);if(o){saveHistory();o.rotation=(o.rotation+90)%360;render()}};
+$('copyObject').onclick=()=>{let o=objects.find(x=>x.id===selected);if(o)add(o.type,{...o,id:undefined,x:Math.min(dims().length-o.w,o.x+1),y:Math.min(12-o.h,o.y+.5),locked:false})};
+$('rotateObject').onclick=()=>{let o=objects.find(x=>x.id===selected);if(o){saveHistory();o.rotation=((o.rotation||0)+90)%360;render();renderEditor()}};
 $('undo').onclick=undo;$('redo').onclick=redo;
 $('revert').onclick=()=>{if(!confirm('Revert the label to its original HT20pro template?'))return;saveHistory();objects=JSON.parse(initialObjects||'[]');selected=objects[0]?.id||null;render();renderEditor()};
 
-document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o)return alert('Select an item first');let d=dims(),a=b.dataset.align;if(a==='left')o.x=0;if(a==='cx')o.x=(d.length-o.w)/2;if(a==='right')o.x=d.length-o.w;if(a==='top')o.y=0;if(a==='cy')o.y=(12-o.h)/2;if(a==='bottom')o.y=12-o.h;render()});
-$('autoFit').onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o||o.type!=='barcode')return alert('Select a Code 128 object first');o.x=.5;o.y=1;o.w=dims().length-1;o.h=10;render()};
+document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>{
+ let o=objects.find(x=>x.id===selected);
+ if(!o)return alert('Select an item first');
+ if(o.locked)return alert('Unlock this object before aligning it');
+ saveHistory();
+ let d=dims(),a=b.dataset.align;
+ if(a==='left')o.x=0;
+ if(a==='cx')o.x=(d.length-o.w)/2;
+ if(a==='right')o.x=d.length-o.w;
+ if(a==='top')o.y=0;
+ if(a==='cy')o.y=(12-o.h)/2;
+ if(a==='bottom')o.y=12-o.h;
+ // Free positioning: objects may extend beyond the label canvas; printing clips to the physical label.
+ render();renderEditor();
+});
+document.querySelectorAll('[data-nudge]').forEach(btn=>btn.addEventListener('click',()=>{
+ const o=objects.find(x=>x.id===selected);
+ if(!o)return alert('Select an item first');
+ if(o.locked)return alert('Unlock this object before moving it');
+ const step=Number($('nudgeStep')?.value||0.1),dir=btn.dataset.nudge;
+ saveHistory();
+ if(dir==='left')o.x-=step;
+ if(dir==='right')o.x+=step;
+ if(dir==='up')o.y-=step;
+ if(dir==='down')o.y+=step;
+ o.x=Number(o.x.toFixed(3));o.y=Number(o.y.toFixed(3));
+ render();renderEditor();
+}));
+$('autoFit').onclick=()=>{let o=objects.find(x=>x.id===selected);if(!o||o.type!=='barcode')return alert('Select a barcode object first');if(o.locked)return alert('Unlock this barcode first');saveHistory();o.x=.5;o.y=1;o.w=dims().length-1;o.h=10;render();renderEditor()};
 $('previewBatch').onclick=batchPreview;
 $('length').onchange=render;
 $('customHeight').onchange=()=>{$('length').value=$('customHeight').value;render()};
@@ -357,42 +756,83 @@ async function connect(){if(!window.isSecureContext){alert('Bluetooth needs HTTP
  try{setConnection('Scanning','Choose your 9529# printer in the Bluetooth picker.');device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'9529'}],optionalServices:[SERVICE]});device.addEventListener('gattserverdisconnected',()=>{server=null;writer=null;notifier=null;setConnection('Disconnected','Printer disconnected.');log('BLE disconnected')});server=await device.gatt.connect();service=await server.getPrimaryService(SERVICE);writer=await service.getCharacteristic(WRITE);notifier=await service.getCharacteristic(NOTIFY);await notifier.startNotifications();notifier.addEventListener('characteristicvaluechanged',onNotify);await sleep(150);let info=await readStatus();if(info.width!==12||info.dots!==96)log(`Unexpected head: ${info.width}mm / ${info.dots} dots`);setConnection('Connected',`Connected to ${device.name}. ${info.width} mm print head / ${info.dots} dots. ${info.state?'Printer busy':'Printer idle'}.`);$('printBatch').disabled=false;log('Connected; FFF4 notifications active; FFF1 write ready');}
  catch(e){server=null;writer=null;setConnection('Connection failed',e.message||String(e));log('Connection error: '+e.message);}}
 async function disconnect(){try{if(device?.gatt?.connected)device.gatt.disconnect()}catch(e){}server=null;writer=null;notifier=null;device=null;setConnection('Disconnected','Printer disconnected.');}
+$('densitySlider').addEventListener('input',()=>{const vals=['24','32','39'],names=['Light','Medium','Strong'],i=Number($('densitySlider').value);$('density').value=vals[i];$('densityLabel').textContent=names[i]});
+$('density').addEventListener('change',()=>{const vals=['24','32','39'],i=Math.max(0,vals.indexOf($('density').value));$('densitySlider').value=i;$('densityLabel').textContent=['Light','Medium','Strong'][i]});
 $('connect').onclick=connect;$('disconnect').onclick=disconnect;
 $('refreshStatus').onclick=async()=>{try{let s=await readStatus();$('printerStatus').textContent=s.state?'Printing':'Idle';log(`Status ${s.width}mm/${s.dots} dots; state ${s.state}`)}catch(e){log('Status error: '+e.message);alert(e.message)}};
 $('feed').onclick=async()=>{if(!confirm('Send the WP9529 reset/feed preparation command? This may move the label roll.'))return;try{await command([0x04],[0x04],4000);log('Printer job reset command acknowledged. Use physical feed/re-align if registration is off.')}catch(e){alert(e.message);log(e.message)}};
 function renderRaster(serial){return new Promise(async(resolve,reject)=>{try{
  const d=dims(),W=Math.round(d.length*MM),H=96,land=document.createElement('canvas');land.width=W;land.height=H;let c=land.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);if(d.length===50&&templateEnabled){let svgImg=new Image();svgImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(templateSvg());await new Promise((r,j)=>{svgImg.onload=r;svgImg.onerror=j});c.drawImage(svgImg,0,0,W,H)}
  for(let o of objects){let x=o.x*MM,y=o.y*MM,w=o.w*MM,h=o.h*MM;c.save();c.translate(x+w/2,y+h/2);c.rotate((o.rotation||0)*Math.PI/180);c.translate(-w/2,-h/2);c.fillStyle='#000';
- if(['text','serial','date','icon'].includes(o.type)){c.fillStyle=o.color||'#111';c.font=`${o.bold?'bold ':''}${Math.max(7,o.font*MM)}px Arial`;c.textBaseline='middle';c.textAlign=o.align||'left';let val=o.type==='serial'?serial:o.type==='date'?(o.text||new Date().toISOString().slice(0,10)):o.text;c.fillText(val,o.align==='center'?w/2:o.align==='right'?w:0,h/2,w)}
+ if(['text','serial','date','icon'].includes(o.type)){c.fillStyle=o.color||'#111';c.font=`${o.bold?'bold ':''}${Math.max(7,o.font*MM)}px ${o.fontFamily||'Arial'}`;c.textBaseline='middle';c.textAlign=o.align||'left';let val=o.type==='serial'?serial:o.type==='date'?(o.text||new Date().toISOString().slice(0,10)):o.text;
+  if(Number(o.letterSpacing)>0){let chars=Array.from(String(val||'')),spacing=Number(o.letterSpacing)*MM,total=chars.reduce((a,ch)=>a+c.measureText(ch).width,0)+Math.max(0,chars.length-1)*spacing;let xx=o.align==='center'?(w-total)/2:o.align==='right'?w-total:0;c.textAlign='left';for(let ch of chars){c.fillText(ch,xx,h/2);xx+=c.measureText(ch).width+spacing}}else c.fillText(val,o.align==='center'?w/2:o.align==='right'?w:0,h/2,w);if(o.underline){let tw=c.measureText(String(val||'')).width,ux=o.align==='center'?(w-tw)/2:o.align==='right'?w-tw:0;c.fillRect(ux,h/2+Math.max(4,o.font*MM*.42),Math.min(w-ux,tw),1)}}
  else if(o.type==='line')c.fillRect(0,0,w,Math.max(1,h));
- else if(o.type==='shape'){c.strokeStyle=o.color||'#111';c.fillStyle=o.fill?(o.color||'#111'):'transparent';if(o.shape==='circle'){c.beginPath();c.ellipse(w/2,h/2,w/2,h/2,0,0,Math.PI*2);o.fill?c.fill():c.stroke()}else{o.fill?c.fillRect(0,0,w,h):c.strokeRect(0,0,w,h)}}
+ else if(o.type==='shape'){c.strokeStyle=o.color||'#111';c.fillStyle=o.fill?(o.color||'#111'):'transparent';if(o.shape==='circle'){c.beginPath();c.ellipse(w/2,h/2,w/2,h/2,0,0,Math.PI*2);o.fill?c.fill():c.stroke()}else if(o.shape==='round'){let r=Math.min(8,w/2,h/2);c.beginPath();c.moveTo(r,0);c.arcTo(w,0,w,h,r);c.arcTo(w,h,0,h,r);c.arcTo(0,h,0,0,r);c.arcTo(0,0,w,0,r);o.fill?c.fill():c.stroke()}else{o.fill?c.fillRect(0,0,w,h):c.strokeRect(0,0,w,h)}}
  else if(o.type==='image'&&o.src){let im=new Image();im.src=o.src;await new Promise((r,j)=>{im.onload=r;im.onerror=j});c.drawImage(im,0,0,w,h)}
- else if(o.type==='barcode'){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,serial,{format:o.format||'CODE128',displayValue:o.showValue!==false,fontSize:Math.max(7,o.font*MM),margin:8,height:Math.max(10,h-4),textMargin:1,width:o.barWidth||1});let xml=new XMLSerializer().serializeToString(svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await new Promise((r,j)=>{img.onload=r;img.onerror=j});c.drawImage(img,0,0,w,h)}
- else if(o.type==='qr'){let holder=document.createElement('div');new QRCode(holder,{text:o.text,width:Math.max(24,Math.round(w)),height:Math.max(24,Math.round(h)),correctLevel:QRCode.CorrectLevel.M});let q=holder.querySelector('canvas');if(q)c.drawImage(q,0,0,w,h)}
+ else if(o.type==='barcode'){
+  const value=String(serial||o.text||'').trim();if(!value)throw Error('Barcode content is empty.');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const barHeight=Math.max(22,h-22);
+  JsBarcode(svg,value,{format:o.format||'CODE128',displayValue:o.showValue!==false&&(o.textPosition||'bottom')!=='none',textPosition:o.textPosition||'bottom',fontSize:12,textMargin:2,margin:0,marginLeft:20,marginRight:20,marginTop:3,marginBottom:2,height:barHeight,width:2,lineColor:'#000',background:'#fff'});
+  const naturalW=Number(svg.getAttribute('width'))||svg.viewBox.baseVal.width;
+  const naturalH=Number(svg.getAttribute('height'))||svg.viewBox.baseVal.height;
+  if(naturalW>w)throw Error(`Barcode is too long for this 50 mm label at the scan-safe 2-dot bar width (${Math.round(naturalW)} dots needed, ${Math.round(w)} available). Shorten the code or use a QR code.`);
+  const xml=new XMLSerializer().serializeToString(svg),img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+  await new Promise((r,j)=>{img.onload=r;img.onerror=()=>j(Error('Could not rasterize barcode'))});
+  const drawH=Math.min(h,naturalH),drawW=Math.min(w,naturalW);
+  c.imageSmoothingEnabled=false;
+  c.fillStyle='#fff';c.fillRect(0,0,w,h);
+  c.drawImage(img,(w-drawW)/2,(h-drawH)/2,drawW,drawH);
+ }
+ else if(o.type==='qr'){
+  const holder=document.createElement('div');
+  new QRCode(holder,{text:String(o.text||serial||''),width:Math.max(24,Math.round(w)),height:Math.max(24,Math.round(h)),correctLevel:QRCode.CorrectLevel.H});
+  const q=holder.querySelector('canvas');
+  if(q){c.imageSmoothingEnabled=false;c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(q,x,y,w,h)}
+ }
  c.restore()}
  // Rotate landscape composition into printer raster: 96 dots across x label length dots.
- let out=document.createElement('canvas');out.width=96;out.height=W;let oc=out.getContext('2d');oc.translate(0,W);oc.rotate(-Math.PI/2);oc.drawImage(land,0,0); // CCW transform yields 96xW
+ let out=document.createElement('canvas');out.width=96;out.height=W;let oc=out.getContext('2d');oc.imageSmoothingEnabled=false;oc.translate(0,W);oc.rotate(-Math.PI/2);oc.drawImage(land,0,0); // CCW transform yields 96xW
  let image=oc.getImageData(0,0,96,W),rows=new Uint8Array(W*12);
- for(let y=0;y<W;y++)for(let x=0;x<96;x++){let i=(y*96+x)*4,lum=(image.data[i]*299+image.data[i+1]*587+image.data[i+2]*114)/1000;if(lum<160)rows[y*12+(x>>3)]|=1<<(7-(x&7))}
+ for(let y=0;y<W;y++)for(let x=0;x<96;x++){let i=(y*96+x)*4,lum=(image.data[i]*299+image.data[i+1]*587+image.data[i+2]*114)/1000;if(lum<180)rows[y*12+(x>>3)]|=1<<(7-(x&7))}
  resolve({rows,height:W});
  }catch(e){reject(e)}})}
-async function printOne(serial){let {rows,height}=await renderRaster(serial),d=dims(),density=Number($('density').value),copies=Math.max(1,Math.min(20,Number($('copies').value)||1));
+async function printOne(serial){
+ const {rows,height}=await renderRaster(serial),d=dims(),density=Number($('density').value),copies=Math.max(1,Math.min(20,Number($('copies').value)||1));
  for(let cp=0;cp<copies;cp++){
-  notificationQueue=[];await command([0x04],[0x04],5000);
-  let st=await readStatus();if(st.state)throw Error('Printer is busy; wait for the previous job');if(st.errors.some(x=>x))throw Error('Printer reports an error');
-  let header;if($('media').value==='gap'){header=[0x02,height&255,(height>>8)&255,0,0,0,0x02,density,Math.round(d.length),Math.round(d.gap*10),1]}else{header=[0x02,height&255,(height>>8)&255,0,0,0,0x01,density]}
+  notificationQueue=[];
+  if($('prePrintCheck')?.value!=='off'){await command([0x04],[0x04],5000);let st=await readStatus();if(st.state)throw Error('Printer is busy; wait for the previous job');if(st.errors.some(x=>x))throw Error('Printer reports an error')}
+  let header;
+  if($('media').value==='gap')header=[0x02,height&255,(height>>8)&255,0,0,0,0x02,density,Math.round(d.length),Math.round(d.gap*10),1];
+  else header=[0x02,height&255,(height>>8)&255,0,0,0,0x01,density];
   let ack=await command(header,[0xA4,0xA5],8000);log('Job accepted: '+hex(ack));
-  await sleep(2000);
-  // Use 4 raster lines per packet when BLE supports 52-byte writes; otherwise 1 line (16 bytes).
-  let max=writer.getMaxWriteValueLength?writer.getMaxWriteValueLength('withoutResponse'):20;
-  let linesPer=max>=52?4:1;
+  await sleep(180);
+  let max=20;
+  try{max=writer.getMaxWriteValueLength?writer.getMaxWriteValueLength('withoutResponse'):20}catch(e){}
+  const linesPer=max>=52?Math.min(4,Math.max(1,Math.floor((max-4)/12))):1;
+  const fastTransfer=$('printSpeed')?.value==='fast';
+  let packetCount=0;
   for(let line=0;line<height;line+=linesPer){
-   while(paused)await sleep(100);
-   let n=Math.min(linesPer,height-line),packet=new Uint8Array(4+n*12);packet[0]=0x03;packet[1]=line&255;packet[2]=(line>>8)&255;packet[3]=n;packet.set(rows.subarray(line*12,(line+n)*12),4);await write(packet);
-   if(line>0&&line%500===0)await sleep(2000);
+   while(paused)await sleep(60);
+   if(!writer)throw Error('Bluetooth connection lost during print');
+   const n=Math.min(linesPer,height-line);
+   const packet=new Uint8Array(4+n*12);
+   packet[0]=0x03;packet[1]=line&255;packet[2]=(line>>8)&255;packet[3]=n;
+   packet.set(rows.subarray(line*12,(line+n)*12),4);
+   await write(packet);
+   packetCount++;
+   // A short pacing interval prevents the printer's BLE receive buffer from overflowing.
+   if(fastTransfer){if(packetCount%32===0)await sleep(8)}else if(packetCount%24===0)await sleep(30);
   }
-  await sleep(2000);
-  let done=false;for(let tries=0;tries<60;tries++){let s=await readStatus();if(s.errors.some(x=>x))throw Error('Printer error while printing');if(s.state===0){done=true;break}await sleep(1000)}
+  log(`Raster sent: ${height} lines in ${packetCount} BLE packets.`);
+  let done=false;
+  for(let tries=0;tries<80;tries++){
+   await sleep(250);
+   const status=await readStatus();
+   if(status.errors.some(x=>x))throw Error('Printer error while printing');
+   if(status.state===0){done=true;break}
+  }
   if(!done)throw Error('Timed out waiting for printer to finish');
  }
 }
@@ -404,8 +844,7 @@ function saveDesign(){let name=prompt('Name this label design', $('labelName').v
 function loadDesign(){let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);if(!names.length)return alert('No saved designs on this browser yet.');let name=prompt('Enter saved design name:\n'+names.join('\n'),names[0]);if(!name||!all[name])return;let p=all[name];saveHistory();objects=p.objects||[];selected=objects[0]?.id||null;$('labelName').value=p.name||name;$('length').value=p.labelLength||50;$('customHeight').value=p.labelLength||50;$('gap').value=p.gap||'';$('media').value=p.media||'gap';$('density').value=p.density||'32';idCounter=Math.max(1,...objects.map(o=>Number(o.id)||0))+1;render();renderEditor();batchPreview();log('Loaded design: '+name)}
 function exportDesign(){let blob=new Blob([JSON.stringify(designPayload(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(($('labelName').value||'xe-label').replace(/[^a-z0-9_-]/gi,'_'))+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('saveDesign').onclick=saveDesign;$('loadDesign').onclick=loadDesign;$('exportDesign').onclick=exportDesign;
-async function browserPrint(){let pop=window.open('','_blank');if(!pop){alert('Allow pop-ups for this website to use system/cloud printing.');return}try{let values=serialValues();let pages=[];for(let i=0;i<values.length;i++){let raster=await renderRaster(values[i]);let cv=document.createElement('canvas');cv.width=96;cv.height=raster.height;let ctx=cv.getContext('2d'),id=ctx.createImageData(96,raster.height);for(let y=0;y<raster.height;y++)for(let x=0;x<96;x++){let bit=(raster.rows[y*12+(x>>3)]>>(7-(x&7)))&1,k=(y*96+x)*4,v=bit?0:255;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=255}ctx.putImageData(id,0,0);pages.push(cv.toDataURL('image/png'))}pop.document.write('<!doctype html><html><head><title>XE Label Print</title><style>@page{size:50mm 12mm;margin:0}html,body{margin:0;padding:0}section{width:50mm;height:12mm;page-break-after:always;display:flex;align-items:center;justify-content:center}img{width:50mm;height:12mm;object-fit:fill}</style></head><body>'+pages.map(x=>'<section><img src="'+x+'"></section>').join('')+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');pop.document.close();log('Opened system print dialog for '+values.length+' label(s). Choose an available local, network or cloud printer.')}catch(e){pop.close();alert('Browser print failed: '+e.message)}}
-$('browserPrint').onclick=browserPrint;
+
 $('verifyScan').onclick=async()=>{if(!('BarcodeDetector'in window)){alert('BarcodeDetector is not available in this browser. Use a barcode scanner app or compatible Chrome browser to test a printed label.');return}try{let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;let bmp=await createImageBitmap(f.files[0]),det=new BarcodeDetector({formats:['code_128','ean_13','code_39','qr_code']});let found=await det.detect(bmp);let got=found.map(x=>x.rawValue);$('scanResult').textContent=got.length?'Read: '+got.join(', '):'No barcode detected';if(!got.length)alert('No barcode detected. Try a sharper, straight-on photo with good contrast.');else log('Scanner read: '+got.join(', '))};f.click()}catch(e){alert('Scan verification failed: '+e.message)}};
 
 $('start').value=localStorage.getItem('xe_wp9529_next_serial')||'450';
@@ -421,8 +860,19 @@ const stylePanel=section.querySelector('#tab-style');
 const editorPanel=section.querySelector('#editor');
 const settingsAside=document.querySelector('aside');
 $('moduleDrawer').append(moduleGrid);
-$('objectDrawer').append(tabs,alignPanel,contentPanel,stylePanel,document.createElement('h3'),editorPanel);
+const materialSets={
+ symbols:['★','☆','♥','♡','✓','✔','✕','✚','●','○','◆','◇','▲','△','→','←','↑','↓','☎','⌂','♬','☀','☂','⚑','♻'],
+ letters:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+ shapes:['▭','▢','□','○','◯','◇','△','▽','⬡','⬢','━','┄','┆','╳','⊕','⊗'],
+ labels:['FRAGILE','HANDLE WITH CARE','THIS SIDE UP','QC PASS','APPROVED','KEEP DRY','✓ OK','BATCH NO.','EXP DATE','MADE IN INDIA']
+};
+function showMaterials(cat='symbols'){document.querySelectorAll('[data-matcat]').forEach(b=>b.classList.toggle('active',b.dataset.matcat===cat));let host=$('materialItems');host.innerHTML='';(materialSets[cat]||[]).forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;if(cat==='labels'){b.style.fontSize='10px';b.style.fontWeight='700'}b.onclick=()=>{if(cat==='shapes'){let shape=v==='○'||v==='◯'?'circle':v==='▭'?'round':'rect';add('shape',{shape,w:Math.min(12,dims().length/4),h:Math.min(7,12/2),fill:false})}else add('icon',{text:v,font:cat==='labels'?1.3:2.5,w:cat==='labels'?24:5,h:cat==='labels'?3:5});$('materialLibrary').hidden=true};host.append(b)})}
+$('openMaterial').onclick=()=>{$('moduleDrawer').classList.remove('open');$('materialLibrary').hidden=false;showMaterials('symbols')};
+document.querySelectorAll('[data-matcat]').forEach(b=>b.onclick=()=>showMaterials(b.dataset.matcat));
+$('closeMaterial').onclick=()=>$('materialLibrary').hidden=true;
+$('objectDrawer').append(tabs,alignPanel,contentPanel,stylePanel);$('tab-align').hidden=true;$('tab-content').hidden=true;$('tab-style').hidden=false;$('tab-style').append(editorPanel);
 $('settingsContent').append(settingsAside);
+bindCanvasPointerEvents();
 $('settingsContent').querySelector('aside').style.display='block';
 $('settingsContent').querySelector('aside').style.width='100%';
 $('settingsContent').querySelector('aside').style.maxWidth='none';
@@ -431,10 +881,10 @@ $('settingsContent').querySelector('aside').style.border='0';
 $('settingsContent').querySelector('aside').style.boxShadow='none';
 $('topLabelName').textContent='New label';
 $('loadHt20Template').onclick=()=>{templateEnabled=true;$('labelName').value='HT20pro';$('topLabelName').textContent='HT20pro';render();log('HT20pro template loaded')};$('blankLabel').onclick=()=>{templateEnabled=false;objects=[];selected=null;saveHistory();$('labelName').value='New label';$('topLabelName').textContent='New label';render();renderEditor();log('Blank 12 × 50 mm label created')};
-$('settingsButton').onclick=()=>{$('settingsDrawer').classList.toggle('open');$('moduleDrawer').classList.remove('open');$('objectDrawer').classList.remove('open')};
+$('settingsButton').onclick=()=>{$('settingsDrawer').classList.toggle('open');$('moduleDrawer').classList.remove('open');$('materialLibrary').hidden=true;$('objectDrawer').classList.remove('open')};
 $('closeSettings').onclick=()=>$('settingsDrawer').classList.remove('open');
-$('moduleButton').onclick=()=>{$('moduleDrawer').classList.toggle('open');$('objectDrawer').classList.remove('open');$('settingsDrawer').classList.remove('open')};
-$('editSelected').onclick=()=>{$('objectDrawer').classList.toggle('open');$('moduleDrawer').classList.remove('open')};
+$('moduleButton').onclick=()=>{$('moduleDrawer').classList.toggle('open');$('settingsDrawer').classList.remove('open')};
+$('editSelected').onclick=()=>{$('moduleDrawer').classList.remove('open');document.querySelector('[data-tab="style"]').click()};
 $('centerDock').onclick=()=>$('centerPage').click();
 $('lockDock').onclick=()=>$('lockObject').click();
 $('copyDock').onclick=()=>$('copyObject').click();
@@ -442,19 +892,41 @@ $('rotateDock').onclick=()=>$('rotateObject').click();
 $('undoDock').onclick=()=>$('undo').click();
 $('revertDock').onclick=()=>$('revert').click();
 $('deleteDock').onclick=()=>$('delete').click();
-$('saveDock').onclick=()=>{saveDesign();$('topLabelName').textContent=$('labelName').value||'New label'};
-$('printDock').onclick=()=>browserPrint();
+$('saveDock').onclick=()=>saveDesign();
+$('printDock').onclick=async()=>{
+ if(printing)return;
+ try{
+  if(!writer)await connect(); // requestDevice is invoked from this user click, so Chrome can show its BLE picker.
+  if(!writer)throw Error('No WP9529 printer connected. Connect to your 9529 printer to continue.');
+  const serialObj=objects.find(o=>o.type==='serial');
+  const barcodeObj=objects.find(o=>o.type==='barcode');
+  if(!barcodeObj&&!serialObj)throw Error('Add a barcode or serial-number object before printing.');
+  const value=serialObj?displayValue(serialObj):barcodeObj.text;
+  if(!value||!String(value).trim())throw Error('Barcode content is empty.');
+  if($('media').value==='gap'&&(!(Number($('gap').value)>0)||!Number.isFinite(Number($('gap').value))))throw Error('Enter the measured gap between labels in millimetres in printer settings.');
+  printing=true;$('printDock').disabled=true;
+  setConnection('Printing',`Sending label to ${device?.name||'WP9529'} over Bluetooth…`);
+  log(`Bluetooth print started: ${value}`);
+  await printOne(String(value));
+  setConnection('Connected',`Label sent to ${device?.name||'WP9529'} over Bluetooth. Check the printed label.`);
+  log('Bluetooth print job completed.');
+ }catch(e){
+  setConnection(writer?'Connected':'Disconnected',e.message||String(e));
+  log('Bluetooth print error: '+(e.message||String(e)));
+  alert('Bluetooth printing failed: '+(e.message||String(e)));
+ }finally{printing=false;$('printDock').disabled=false}
+};
 $('zoomButton').onclick=()=>{let cur=Number(($('zoomButton').textContent||'1').replace('×',''))||1;cur=cur>=1.5?0.8:cur+0.2;$('zoomButton').textContent=cur.toFixed(1)+'×';$('label').style.transform=`scale(${cur})`};
 $('rotateView').onclick=()=>{let label=$('label');label.style.transform=label.style.transform.includes('rotate')?'':'rotate(180deg)';};
 $('backButton').onclick=()=>{if($('settingsDrawer').classList.contains('open'))$('settingsDrawer').classList.remove('open');else if($('moduleDrawer').classList.contains('open'))$('moduleDrawer').classList.remove('open');else $('objectDrawer').classList.remove('open')};
 
-function enterWorkspace(){document.body.classList.add('workspace-active');$('settingsDrawer').classList.remove('open');$('moduleDrawer').classList.remove('open');$('objectDrawer').classList.remove('open')}
+function enterWorkspace(){document.body.classList.add('workspace-active');$('homeScreen').setAttribute('aria-hidden','true');$('settingsDrawer').classList.remove('open');$('moduleDrawer').classList.remove('open');$('objectDrawer').classList.remove('open');window.scrollTo(0,0)}
 function refreshHomeSaved(){let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);let box=$('homeSavedList');box.innerHTML='';if(!names.length){box.innerHTML='<div class="recent-empty">No saved designs yet. Create your first label and use Save to keep it here.</div>';return}names.slice(-4).reverse().forEach(name=>{let b=document.createElement('button');b.className='home-btn secondary';b.style.cssText='width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center';b.innerHTML='<span>'+name.replace(/[<>]/g,'')+'</span><span>Open ↗</span>';b.onclick=()=>{enterWorkspace();loadDesignByName(name)};box.append(b)})}
 function loadDesignByName(name){let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let p=all[name];if(!p)return alert('Saved design not found.');saveHistory();objects=p.objects||[];selected=objects[0]?.id||null;$('labelName').value=p.name||name;$('length').value=p.labelLength||50;$('customHeight').value=p.labelLength||50;$('gap').value=p.gap||'';$('media').value=p.media||'gap';$('density').value=p.density||'32';idCounter=Math.max(1,...objects.map(o=>Number(o.id)||0))+1;render();renderEditor();batchPreview();$('topLabelName').textContent=p.name||name;log('Loaded design: '+name)}
-$('createNewLabel').onclick=()=>{templateEnabled=false;objects=[];selected=null;saveHistory();$('labelName').value='New label';$('topLabelName').textContent='New label';$('length').value='50';$('customHeight').value='50';render();renderEditor();enterWorkspace()};
-$('createHt20').onclick=()=>{templateEnabled=true;objects=[];selected=null;saveHistory();$('labelName').value='HT20pro';$('topLabelName').textContent='HT20pro';add('text',{x:2,y:1,w:21,h:3,text:'Model: HT20pro',font:2.2,bold:true});add('barcode',{x:5,y:5,w:38,h:5.5,text:'HT2P249268450',font:1.4});enterWorkspace()};
-$('openSavedHome').onclick=()=>{refreshHomeSaved();let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);if(!names.length)return alert('No saved designs yet.');let name=prompt('Enter the saved design name:\\n'+names.join('\\n'),names[names.length-1]);if(name&&all[name]){enterWorkspace();loadDesignByName(name)}};
-$('backButton').onclick=()=>{if($('settingsDrawer').classList.contains('open'))$('settingsDrawer').classList.remove('open');else if($('moduleDrawer').classList.contains('open'))$('moduleDrawer').classList.remove('open');else if($('objectDrawer').classList.contains('open'))$('objectDrawer').classList.remove('open');else{document.body.classList.remove('workspace-active');refreshHomeSaved()}};
+$('createNewLabel').type='button';$('createNewLabel').onclick=(e)=>{e.preventDefault();templateEnabled=false;objects=[];selected=null;saveHistory();$('labelName').value='New label';$('topLabelName').textContent='New label';$('length').value='50';$('customHeight').value='50';render();renderEditor();enterWorkspace()};
+$('createHt20').type='button';$('createHt20').onclick=(e)=>{e.preventDefault();templateEnabled=true;objects=[];selected=null;saveHistory();$('labelName').value='HT20pro';$('topLabelName').textContent='HT20pro';add('text',{x:2,y:1,w:21,h:3,text:'Model: HT20pro',font:2.2,bold:true});add('barcode',{x:5,y:5,w:38,h:5.5,text:'HT2P249268450',font:1.4});enterWorkspace()};
+$('openSavedHome').type='button';$('openSavedHome').onclick=(e)=>{e.preventDefault();refreshHomeSaved();let all={};try{all=JSON.parse(localStorage.getItem('xe_label_saved_designs')||'{}')}catch(e){};let names=Object.keys(all);if(!names.length)return alert('No saved designs yet.');let name=prompt('Enter the saved design name:\\n'+names.join('\\n'),names[names.length-1]);if(name&&all[name]){enterWorkspace();loadDesignByName(name)}};
+$('backButton').onclick=()=>{if($('settingsDrawer').classList.contains('open'))$('settingsDrawer').classList.remove('open');else if(!$('materialLibrary').hidden)$('materialLibrary').hidden=true;else if($('moduleDrawer').classList.contains('open'))$('moduleDrawer').classList.remove('open');else if($('objectDrawer').classList.contains('open'))$('objectDrawer').classList.remove('open');else{document.body.classList.remove('workspace-active');$('homeScreen').setAttribute('aria-hidden','false');$('homeScreen').style.display='block';refreshHomeSaved()}};
 refreshHomeSaved();
 
 objects=[];selected=null;initialObjects=JSON.stringify(objects);undoStack=[snapshot()];$('customHeight').value='50';$('topLabelName').textContent='New label';render();renderEditor();batchPreview();
